@@ -1291,3 +1291,8 @@ M['Loaded single-leg decline squat']=Object.assign(C(M['Single-leg decline squat
   poses:{ up:{rA:{s:[0,8,0], e:4}}, down:Object.assign(C(slDown), {rA:{s:[10,8,0], e:4}}) },
 });
 })(window.MOVES, window.POSE);
+
+// Outer-foot block: reuse existing animations
+window.MOVES['Calf raises, ball between heels'] = window.MOVES['Slow calf raises'];
+['Single-leg balance, eyes open','Single-leg balance, eyes closed','Single-leg balance on a cushion, eyes closed']
+  .forEach(n => { window.MOVES[n] = window.MOVES['Single-leg balance, eyes busy']; });

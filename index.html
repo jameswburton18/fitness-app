@@ -832,6 +832,15 @@ const LADDERS = {
       {n:'Towel table rows', mode:'reps', reps:'8', sets:3, d:'Lie under a sturdy table, or loop a towel over a solid door hinge-side', cues:['Test the anchor first','Chest to hands, squeeze','Lower with 3s control']},
     ]
   },
+  outer: {
+    name:'Outer-foot balance', area:'Outer foot',
+    why:'The ache on the outside of the foot after long walks is most likely the peroneal tendons, which steady the ankle on every step. Single-leg balance trains them to react. Taking vision away makes them do more of the work.',
+    levels:[
+      {n:'Single-leg balance, eyes open', mode:'time', secs:30, sets:3, perSide:true, d:'Barefoot, stand on one leg, knee soft. Hold steady', cues:['Weight spread over the big toe, little toe and heel','Light fingertip on a wall if you wobble a lot','Outer foot ≤3/10']},
+      {n:'Single-leg balance, eyes closed', mode:'time', secs:30, sets:3, perSide:true, d:'Same, eyes closed. Stand next to a wall or worktop', cues:['Expect to wobble: the ankle tendons are doing the work','Open your eyes and reset if you lose it, then carry on','Outer foot ≤3/10']},
+      {n:'Single-leg balance on a cushion, eyes closed', mode:'time', secs:30, sets:3, perSide:true, d:'Stand on one leg on a folded towel or sofa cushion, eyes closed', cues:['Next to a wall for safety','Soft knee, quiet hips','Outer foot ≤3/10']},
+    ]
+  },
   sideplank: {
     name:'Side plank ladder', area:'Core (McGill Big 3)',
     why:'The best-evidenced way to train the side of the trunk without squeezing the discs.',
@@ -853,6 +862,8 @@ const DRILLS = {
   shortfoot:   {n:'Short foot (seated)', mode:'time', secs:40, perSide:true, d:'Sit, foot flat. Without curling the toes, draw the ball of the foot toward the heel so the arch lifts. Hold 5s, relax, repeat', cues:['Big-toe knuckle stays pressed down','A small twitch of the arch counts. It’s a hard skill','Once it’s easy, try it standing on one leg'], area:'Toe rehab'},
   toepress:    {n:'Big-toe press', mode:'time', secs:40, perSide:true, d:'Standing, weight slightly forward: press the big toe down into the floor as hard as you can for 5s, relax 2s, repeat', cues:['Heel stays down','Other toes relaxed','This is the push-off muscle, so press hard'], area:'Toe rehab'},
   balance:     {n:'Single-leg balance, eyes busy', mode:'time', secs:30, perSide:true, d:'Stand on one leg, turn your head slowly side to side', cues:['Barefoot','Quiet grip through the big toe','Eyes closed for 10s once it’s easy'], area:'Toe rehab'},
+  evert:       {n:'Banded eversion', mode:'reps', reps:'15 / side', sets:3, d:'Sit, leg straight, band looped round the outside of the forefoot and anchored (other foot or a table leg). Turn the sole outward against the band. 3s out, 3s back. No band yet: press the outside of one foot against the other foot instead', cues:['Move only at the ankle, the knee stays pointing up','Slow both ways, especially the return','Outer foot ≤3/10'], area:'Outer foot'},
+  ballraise:   {n:'Calf raises, ball between heels', mode:'reps', reps:'12', sets:3, d:'Both feet, a tennis ball squeezed between the heels. 2s up, 1s hold, 3s down', cues:['Keep squeezing the ball all the way up and down','Stops the ankles rolling out, so the outer-foot tendons work','Hold a wall for balance'], area:'Outer foot'},
   wallsit:     {n:'Wall sit', mode:'time', secs:45, sets:3, d:'Back flat on the wall. Slide down only as far as stays ≤3/10. Halfway to parallel is plenty for now', cues:['Push the floor away through the whole foot','Breathe, don’t hold it','Knees over the middle toes'], area:'Knee rehab'},
   isowall:     {n:'Tendon wall sit', mode:'time', secs:45, sets:5, d:'Back on the wall, knees bent only to about 45–60° (well short of a chair). Hold it firmly. Steady holds like this calm a grumpy knee tendon', cues:['Hard enough to feel the thighs working, knee ≤3/10','If it bites, slide up a little','Knees over the middle toes'], area:'Knee mode'},
   kneeext:     {n:'Seated knee extension', mode:'reps', reps:'12 / side', sets:3, needs:'ankle', d:'Ankle weight on, sit tall. Straighten the knee from 90° to about halfway (45°), 2s up, 3s down', cues:['Stop short of fully straight for now. That’s the range easiest on the kneecap','Slow lowering','Add weight when 3×12 is easy'], area:'Knee rehab'},
@@ -889,12 +900,13 @@ const CIRCUIT = [
 ];
 const SESSIONS = {
   lowerA: { title:'Rehab A: Knee & Hip', short:'Knee', rehab:true,
-    desc:'Wall sits, the knee and side-of-hip ladders, then calf and big-toe work.',
-    focus:['Knee','Side of hip','Calf','Big toe'],
+    desc:'Wall sits, the knee and side-of-hip ladders, then calf, big-toe and outer-foot work.',
+    focus:['Knee','Side of hip','Calf','Big toe','Outer foot'],
     blocks:[
       {h:'Warm-up'}, {drill:'catcow'}, {drill:'hipopeners'}, {drill:'bridgewarm'}, {drill:'toemob'},
       {h:'Knee & hip'}, {drill:'wallsit', rest:30}, {slot:'knee', rest:45}, {slot:'hip', rest:30}, {drill:'kneeext', rest:40},
       {h:'Foot & calf'}, {slot:'calf', rest:40}, {slot:'toe', rest:40}, {drill:'toepress'},
+      {h:'Outer foot'}, {drill:'evert', rest:30}, {drill:'ballraise', rest:30}, {slot:'outer', rest:20},
       {h:'Cool-down'}, {drill:'quadstretch'}, {drill:'calfstretch'},
     ]},
   upper: { title:'Upper Body + Core', short:'Upper',
@@ -908,13 +920,14 @@ const SESSIONS = {
       {h:'Cool-down'}, {drill:'pecstretch'}, {drill:'childs'},
     ]},
   lowerB: { title:'Rehab B: Hinge & Knee', short:'Hinge', rehab:true,
-    desc:'Hinge and hamstring ladders, then knee, side-of-hip and calf/toe work.',
-    focus:['Hinge','Hamstrings','Knee','Side of hip','Calf','Big toe'],
+    desc:'Hinge and hamstring ladders, then knee, side-of-hip, calf/toe and outer-foot work.',
+    focus:['Hinge','Hamstrings','Knee','Side of hip','Calf','Big toe','Outer foot'],
     blocks:[
       {h:'Warm-up'}, {drill:'catcow'}, {drill:'hipopeners'}, {drill:'toemob'},
       {h:'Hinge & hamstrings'}, {slot:'hinge', rest:40}, {slot:'ham', rest:45},
       {h:'Knee & hip'}, {slot:'knee', rest:45}, {slot:'hip', rest:30}, {drill:'bandwalk', rest:30},
       {h:'Foot & calf'}, {slot:'calf', rest:40}, {slot:'toe', rest:40},
+      {h:'Outer foot'}, {drill:'evert', rest:30}, {drill:'ballraise', rest:30}, {slot:'outer', rest:20},
       {h:'Cool-down'}, {drill:'hamfloss'}, {drill:'hipflexor'},
     ]},
   yoga: { title:'Yoga Flow', short:'Yoga',
@@ -926,12 +939,13 @@ const SESSIONS = {
       {drill:'supinetwist'}, {drill:'balance'}, {drill:'legswall'},
     ]},
   lowerC: { title:'Rehab C: Knee & Toe', short:'Knee', rehab:true,
-    desc:'Wall sits, the knee, glute and side-of-hip ladders, then big-toe, calf and balance work.',
-    focus:['Knee','Glutes','Side of hip','Big toe','Calf'],
+    desc:'Wall sits, the knee, glute and side-of-hip ladders, then big-toe, calf and outer-foot balance work.',
+    focus:['Knee','Glutes','Side of hip','Big toe','Calf','Outer foot'],
     blocks:[
       {h:'Warm-up'}, {drill:'catcow'}, {drill:'hipopeners'}, {drill:'toemob'},
       {h:'Knee & hip'}, {drill:'wallsit', unless:'ankle', rest:30}, {drill:'kneeext', rest:40}, {slot:'knee', rest:45}, {slot:'glute', rest:40}, {slot:'hip', rest:30},
-      {h:'Foot & calf'}, {slot:'toe', rest:40}, {slot:'calf', rest:40}, {drill:'balance'},
+      {h:'Foot & calf'}, {slot:'toe', rest:40}, {slot:'calf', rest:40},
+      {h:'Outer foot'}, {drill:'evert', rest:30}, {drill:'ballraise', rest:30}, {slot:'outer', rest:20},
       {h:'Cool-down'}, {drill:'quadstretch'}, {drill:'hipflexor'},
     ]},
   conditioning: { title:'Conditioning + Upper', short:'Cond.',
@@ -994,6 +1008,7 @@ const REHAB_TIPS = [
   'Knee tendons adapt slowly and react a day later. That’s why the morning check, not how the session felt, decides when the knee ladder moves.',
   'Mon, Wed and Fri are the rehab days. If the week gets squeezed, protect those three.',
   'Balance work is toe rehab in disguise: barefoot single-leg stands while brushing your teeth.',
+  'Outer foot: the ache after long walks is the tendons that steady the ankle. Up to 3/10 on a walk is fine if it’s settled by the next morning.',
   'Stairs are fine. If the knee is grumpy one day, take them one at a time with a hand on the rail.',
 ];
 
@@ -1482,7 +1497,7 @@ function ladderHTML(id){
   return h;
 }
 
-const LADDER_ORDER = ['knee','hip','toe','calf','glute','ham','hinge','push','pull','sideplank'];
+const LADDER_ORDER = ['knee','hip','toe','calf','outer','glute','ham','hinge','push','pull','sideplank'];
 function renderLibrary(){
   const open = [...document.querySelectorAll('#lib-ladders details')].map(d=>d.open);
   $('#lib-ladders').innerHTML = LADDER_ORDER.map(ladderHTML).join('');
