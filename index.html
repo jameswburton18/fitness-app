@@ -183,6 +183,27 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 .ck-row input[type=range]{width:100%; accent-color:var(--accent); height:28px}
 .ck-scale{display:flex; justify-content:space-between; font-size:.68rem; color:var(--ink3)}
 /* check-in sliders start "not rated": only the ones you move get logged */
+.road-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.road-head .eyebrow{color:var(--good)}
+.road-n{font-size:.8rem; font-weight:700; color:var(--ink2); white-space:nowrap}
+.road-n b{font-family:"Bricolage Grotesque",sans-serif; font-size:1.05rem; font-weight:800; color:var(--ink)}
+.road-t{font-weight:700; font-size:1rem; margin:4px 0 0}
+.road-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:12px}
+.cp{display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:3px 8px; min-width:0}
+.cp .cl{font-weight:600; font-size:.84rem; min-width:0}
+.cp .cv{font-size:.8rem; font-weight:700; color:var(--ink2); white-space:nowrap}
+.cp .cb{grid-column:1/-1; height:6px; border-radius:3px; background:var(--bg3); overflow:hidden}
+.cp .cb i{display:block; height:100%; border-radius:3px; background:var(--rest); transform-origin:left; animation:cpfill .7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes cpfill{from{transform:scaleX(0)}}
+.cp .ct{grid-column:1/-1; font-size:.75rem; color:var(--ink3)}
+.cp.met .cb i{background:var(--good)}
+.cp.met .cv{color:var(--good)}
+.cp.unm .cv{color:var(--ink3); font-weight:600}
+.road-full .road-grid{grid-template-columns:1fr; gap:14px}
+.road-more{display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:12px; padding:10px 0 0; border-top:1px solid var(--line); font-size:.85rem; font-weight:600; color:var(--ink2); min-height:44px}
+.road-more .chev{color:var(--ink3)}
+.gates .st{display:table; margin:0 0 4px; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border-radius:999px; background:var(--bg3); color:var(--ink3); vertical-align:1px}
+.gates .st.now{background:color-mix(in srgb, var(--good) 22%, var(--bg3)); color:var(--good)}
 .ck-row.unrated input[type=range]{opacity:.4; filter:grayscale(1)}
 .ck-row.unrated .cv{font-family:inherit; font-size:.78rem; font-weight:600; color:var(--ink3)}
 .ck-intro{font-size:.84rem !important; margin:6px 0 2px !important}
@@ -555,6 +576,8 @@ button.ws{padding:4px 0 2px; border-radius:12px}
       <button class="ghost-btn" id="btn-bench-today" style="margin-top:10px">Do benchmarks</button>
     </div>
 
+    <div class="card" id="road-today"></div>
+
     <div class="card">
       <div class="eyebrow">This week</div>
       <div class="week-strip" id="week-strip"></div>
@@ -623,11 +646,11 @@ button.ws{padding:4px 0 2px; border-radius:12px}
       <p><strong>The knee is stricter.</strong> Tendons react the next day, so it also needs the next morning to be back to normal: “Easy” plus 2 settled mornings in a row (3 in stage 1). Sore the next morning drops it a rung.</p>
     </div>
 
-    <div class="card">
-      <div class="eyebrow">Back to running and football</div>
+    <div class="card road-full" id="road-plan">
+      <div class="road-head"><div class="eyebrow">Road back to football</div><div class="road-n" id="road-plan-n"></div></div>
       <p>Running puts about 4–5× bodyweight through the kneecap, and it’s the same toe push-off that re-hurt it. So it’s gated:</p>
-      <ol class="gates">
-        <li><strong>25 single-leg calf raises each side</strong>, toe kneel ≤2/10, step-downs ≤2/10, and the knee ladder at the single-leg decline squat → start pogo hops (toe ladder).</li>
+      <ol class="gates" id="road-steps">
+        <li><strong>25 single-leg calf raises each side</strong>, toe kneel ≤2/10, step-downs ≤2/10, and the knee ladder at the single-leg decline squat → start pogo hops (toe ladder).<div id="road-plan-cps"></div></li>
         <li><strong>3 × 20s pogo hops, fine the next morning</strong> → walk-jog: 1 min jog / 1 min walk × 8, three times a week. Add a minute of jogging per block each week while it stays green.</li>
         <li><strong>20 min easy continuous jog</strong> plus comfortable skipping → strides at 70–80%, then 90%.</li>
         <li><strong>Strides feel normal</strong> → turning and cutting drills, then a training session before a match. Stiff-soled boots or a carbon insole protect the toe.</li>
@@ -1429,6 +1452,46 @@ function renderToday(){
   $('#rehab-tip').textContent = REHAB_TIPS[(now.getDate()+dow) % REHAB_TIPS.length];
 }
 
+/* ---- road back to football: the step-1 checkpoints from the Plan, live from benchmarks and the knee ladder ---- */
+// The latest benchmark that measured this key (older entries or partial days may lack it).
+function lastTestVal(k){ for(let i=tests.length-1;i>=0;i--){ if(typeof tests[i][k]==='number') return tests[i][k]; } return null; }
+function roadCheckpoints(){
+  const L=lastTestVal('calfL'), R=lastTestVal('calfR');
+  const painCp = (k, label) => { const v=lastTestVal(k);
+    return {label, measured:v!==null, met:v!==null && v<=2, val:v===null?'not measured yet':v+'/10', target:'needs ≤2/10', frac:v===null?0:Math.max(0,Math.min(1,(10-v)/8))}; };
+  const kn=lvl('knee');
+  return [
+    {label:'Calf raises', measured:L!==null&&R!==null, met:L>=25&&R>=25,
+      val:(L===null||R===null)?'not measured yet':'L '+L+' · R '+R, target:'25 each side, single-leg', frac:(L===null||R===null)?0:Math.min(1,Math.min(L,R)/25)},
+    painCp('toeKneel','Toe kneel'),
+    painCp('stepDown','Step-downs'),
+    {label:'Knee ladder', measured:true, met:kn>=KNEE_SPRING, val:'rung '+(kn+1)+' of '+(KNEE_SPRING+1),
+      target:'up to '+LADDERS.knee.levels[KNEE_SPRING].n.toLowerCase(), frac:Math.min(1,(kn+1)/(KNEE_SPRING+1))},
+  ];
+}
+function cpHTML(c, full){
+  return '<div class="cp'+(c.met?' met':'')+(c.measured?'':' unm')+'"><span class="cl">'+(c.met?'✓ ':'')+esc(c.label)+'</span><span class="cv num">'+esc(c.val)+'</span>'+
+    '<span class="cb"><i style="width:'+Math.round(c.frac*100)+'%"></i></span>'+(full?'<span class="ct">'+esc(c.target)+'</span>':'')+'</div>';
+}
+function renderRoad(){
+  const cps=roadCheckpoints(), met=cps.filter(c=>c.met).length, N=cps.length, done=met===N;
+  const count='<b class="num">'+met+'</b> of '+N+' checkpoints met';
+  const t=$('#road-today');
+  t.innerHTML='<div class="road-head"><div class="eyebrow">Road back to football</div><div class="road-n">'+count+'</div></div>'+
+    '<p class="road-t">'+(done?'Step 1 done: pogo hops are next':'Step 1 of 4 · ready for pogo hops')+'</p>'+
+    '<div class="road-grid">'+cps.map(c=>cpHTML(c,false)).join('')+'</div>'+
+    '<button type="button" class="road-more" id="road-more"><span>'+(cps.some(c=>!c.measured)?'Benchmarks fill in the gaps. See the whole road':'See the whole road')+'</span><span class="chev">›</span></button>';
+  $('#road-more').onclick=()=>{ document.querySelector('nav button[data-scr=plan]').click(); const r=$('#road-plan'); if(r) window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-12}); };
+  $('#road-plan-n').innerHTML=count;
+  $('#road-plan-cps').innerHTML='<div class="road-grid">'+cps.map(c=>cpHTML(c,true)).join('')+'</div>';
+  // where you are on the road: step 1 until its checkpoints are all met
+  const cur = done ? 1 : 0;
+  [...document.querySelectorAll('#road-steps > li')].forEach((li,i)=>{
+    let st=li.querySelector('.st'); if(!st){ st=document.createElement('span'); st.className='st'; li.prepend(st); }
+    st.className='st'+(i===cur?' now':''); st.textContent = i===cur ? 'you are here' : i<cur ? 'done' : 'later';
+  });
+}
+
 function renderKneeCard(){
   const c=$('#knee-card'); const ended=store.get('kneeEnded',null);
   if(kneeMode){
@@ -1718,7 +1781,7 @@ $('#btn-checkin').addEventListener('click', openCheckin);
 
 const ytLink = name => 'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' exercise proper form');
 
-function render(){ renderToday(); renderPlan(); renderLibrary(); renderProgress(); renderTrends(); }
+function render(){ renderToday(); renderPlan(); renderLibrary(); renderProgress(); renderTrends(); renderRoad(); }
 
 /* backup: file download/upload, clipboard fallback where downloads are blocked */
 function applyBackup(d){
