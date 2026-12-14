@@ -51,6 +51,8 @@ with sync_playwright() as p:
 
     # simulate "next morning": move the pending session back a day
     def next_morning():
+        # a knee level-up opens a celebration sheet; close it before the next check
+        pg.evaluate("document.getElementById('modal-wrap').classList.contains('on') && closeModal(true)")
         pg.evaluate("kneeGate.pending.d=isoOffset(-1); saveGate(); render()")
     next_morning(); pg.wait_for_timeout(200)
     pg.screenshot(path=str(out/'03-morning-card.png'))
