@@ -26,7 +26,10 @@ Version 3 (Oct 2026) rebuilds the knee work around the right patellar tendon (pr
 - **Outer-foot block** (Dec 2026) on all three rehab days, for the ache on the outside of the foot after long walks (likely the peroneal tendons): banded eversion 3 × 15 slow, calf raises with a ball between the heels 3 × 12, and an outer-foot balance ladder (eyes open → eyes closed → eyes closed on a cushion, 3 × 30s / side). Same ≤3/10 rule.
 - **My kit** (loop bands, heavy band + door anchor, slant board, ankle weights, kettlebell) switches on exercises that need them. Rungs that need kit you haven't ticked use a kit-free stand-in.
 - **Benchmarks** every 2 weeks: single-leg calf raises to fatigue (with metronome), toe-tuck kneel pain, step-down pain and knee drift, haunches pain.
-- A pain traffic light (≤3/10 and settled by morning = fine; 4–5 = stay or drop a rung; 6+/sharp = stop today) governs everything. After each session the app asks how each ladder felt and levels you up or down.
+- A pain traffic light (≤3/10 and settled by morning = fine; 4–5 = stay or drop a rung; 6+/sharp = stop today) governs everything. After each session the app asks how each ladder felt and levels you up or down. Tapping Easy or Hard shows the rung you'll get next time.
+- **Body check-in** (toe, knees, back, hamstring) is optional, folded under the finish sheet's ratings and on Progress. Sliders start as "not rated" and only the areas you move or tap are saved, so an untouched slider never copies the last score into today. Trends skip days without a score.
+- **Knee level-ups** open a short celebration: the new move's demo, its dose, and a stage track showing the new rung (haptic, a chime if sound is on, confetti unless reduced motion is set). Dropping a rung stays a calm note.
+- **Road back to football** (Today, and in full on Plan): the step-1 checkpoints from the plan, live from your latest benchmarks and knee ladder: 25 single-leg calf raises each side, toe kneel ≤2/10, step-downs ≤2/10, knee ladder at the single-leg decline squat. It shows "X of 4 checkpoints met", each with its number, or "not measured yet".
 
 - **Knee mode** for flare-ups (e.g. patellar-tendon pain just below the kneecap). Turn it on from Today (it's offered when the knee is logged at 3+/10) or the Library. It swaps the knee rung and squat-type drills for shallow isometric wall sits (5 × 45s), swaps quick step-ups for marching, pauses knee levelling, and adds a morning half-squat check. Three knee scores of ≤2 in a row end it automatically and restart the knee ladder one rung below where it was.
 
@@ -34,6 +37,8 @@ Existing data migrates automatically. Moving to v3 restarts the knee ladder at s
 
 ## Looking ahead
 
+- Today leads with the session; this week's count, rehab days and week streak sit on the *This week* card.
+- **Something else instead** opens that session in the Today card with its contents first; *Start this instead* starts it, so one mis-tap can't start a session.
 - Today shows a **Tomorrow** line under the session. Tap it, or any day in the *This week* strip, to see that day's session with its contents open. *Back to today* (or tapping the day again) returns; *Do it today* starts it now.
 - On the Plan tab, each day expands to show what's in it.
 - Previews use your current rungs and kit, and knee mode if it's on.
@@ -44,6 +49,7 @@ Existing data migrates automatically. Moving to v3 restarts the knee ladder at s
 - Controls: back · one big contextual button (Done / Start now / Pause / Skip rest) · next. Tap the timer to pause.
 - Timed holds get a 5-second "get ready" count unless they follow a rest. Rests preview the next exercise and have a +15s button.
 - Sound button (top right) cycles voice + beeps → beeps only → muted.
+- **Tempo pacer:** rep exercises with a tempo in their description ("3s down, 3s up") get a *Pace it* pill on the demo. It shows down/up, a filling bar and the rep count, beeps on each phase if sound is on, and stops at the target. It never moves the session on; *Done* stays your tap.
 - ✕ opens an end sheet: keep going, finish and log it, or discard.
 - The Library and the "What's in it" list open a demo sheet for any exercise.
 
