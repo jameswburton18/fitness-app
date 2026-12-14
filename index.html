@@ -1763,7 +1763,9 @@ function openBench(){
     metro=setInterval(()=>{ up=!up; beep(up?880:560,.05); },1000);
     m.classList.add('on'); m.textContent='■ Stop metronome';
   });
+  let benchSaved=false;
   document.getElementById('bench-save').addEventListener('click', ()=>{
+    if(benchSaved) return;
     const metBefore=roadCheckpoints().filter(c=>c.met).map(c=>c.label);
     const vals={};
     ['calfL','calfR'].forEach(k=>{ const el=document.getElementById('t-'+k), v=Math.round(+el.value);
@@ -1771,6 +1773,7 @@ function openBench(){
     ['toeKneel','stepDown','haunch'].forEach(k=>{ const el=document.getElementById('t-'+k); if(el.dataset.touched) vals[k]=+el.value; });
     if(drift!==null) vals.drift=drift;
     if(!Object.keys(vals).length){ toast('Nothing measured yet'); return; }
+    benchSaved=true;
     // one entry per day: a second save today fills in what's new and keeps the rest
     const d=todayISO(), e=tests.find(x=>x.d===d);
     if(e) Object.assign(e, vals);
@@ -1868,9 +1871,11 @@ function renderTrends(){
 function openCheckin(){
   openModal('<h2>Body check-in</h2><p style="margin:0">How is each area <em>today</em>?</p>'+checkinHTML()+'<button class="big-btn" id="ck-save" style="margin-top:14px">Save</button>');
   wireCheckin();
+  let saved=false;
   document.getElementById('ck-save').addEventListener('click', ()=>{
+    if(saved) return;
     if(!saveCheckin()){ toast('Move a slider to rate it'); return; }
-    closeModal(); render(); toast('Saved');
+    saved=true; closeModal(); render(); toast('Saved');
   });
 }
 $('#btn-checkin').addEventListener('click', openCheckin);
