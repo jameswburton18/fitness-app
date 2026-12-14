@@ -2259,6 +2259,7 @@ $('#p-clock').addEventListener('click', ()=>{ if(phase==='run'||phase==='rest'){
 $('#p-skip').addEventListener('click', ()=>{ buzz(8); stepIx++; while(steps[stepIx] && steps[stepIx].kind==='rest') stepIx++; showStep({dir:'f'}); });
 $('#p-prev').addEventListener('click', ()=>{ if(stepIx===0) return; buzz(8); stepIx=Math.max(0,stepIx-1); while(stepIx>0 && steps[stepIx].kind==='rest') stepIx--; showStep({dir:'b'}); });
 $('#p-quit').addEventListener('click', ()=>{
+  if(pace) paintPaceIdle(steps[stepIx]); // reps have no pause, so stop the pacer's beeps under this sheet
   const wasPaused=paused; if(!paused) setPaused(true);
   const works=steps.filter(x=>x.kind==='work').length, done=steps.slice(0,stepIx).filter(x=>x.kind==='work').length;
   openModal('<h2>End this session?</h2><p>You’re '+done+' of '+works+' sets in. Stopping early is fine, especially if something flared up. Logging it still counts toward your week.</p>'+
