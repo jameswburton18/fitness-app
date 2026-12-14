@@ -235,6 +235,7 @@ details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3);
 .fin-q{font-size:1rem; font-weight:700; margin:14px 0 0}
 .fin-sub{font-size:.82rem !important; margin:2px 0 4px !important; color:var(--ink3) !important}
 .fin-foot{position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom)); background:var(--bg2); padding:12px 0 calc(20px + env(safe-area-inset-bottom)); margin:6px 0 calc(-20px - env(safe-area-inset-bottom)); box-shadow:0 -14px 14px -8px var(--bg2)}
+.fin-win{display:inline-block; margin:10px 0 0 !important; padding:6px 14px; border-radius:999px; background:color-mix(in srgb, var(--good) 18%, var(--bg3)); color:var(--good) !important; font-weight:700; font-size:.85rem !important; animation:rise .4s .5s both}
 .fin-hero.slim .fin-check{width:60px; height:60px; margin:0 auto 4px}
 .fin-hero.slim h2{margin-bottom:0}
 
@@ -2271,13 +2272,16 @@ function burst(){
 
 function finishSession(early){
   const mins=Math.max(1,Math.round((Date.now()-sessionStart)/60000));
+  const rehabBefore=rehabCount(0);
   logSession(sessionId, SESSIONS[sessionId].title, mins);
+  const fullWeek = rehabBefore<3 && rehabCount(0)===3; // this session completed Mon/Wed/Fri's three rehab days
   pbeep(660,.12); pbeep(880,.12,.15); pbeep(1100,.2,.3); buzz([80,60,80]);
   if(!early) say('Session complete. Nice work.');
   closePlayer();
   burst();
   let h='<div class="fin-hero slim"><svg class="fin-check" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M27 45l11 11 23-24"/></svg>'+
-    '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p></div>'+
+    '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p>'+
+    (fullWeek?'<p class="fin-win">All three rehab days done this week</p>':'')+'</div>'+
     '<div class="fin-stats"><div><b class="num">'+mins+'</b><span>minutes</span></div><div><b class="num">'+setsDone+'</b><span>sets</span></div><div><b class="num">'+weekCount(0)+'</b><span>this week</span></div></div>';
   if(usedSlots.length){
     h+='<h3 class="fin-q">How did each one feel?</h3><p class="fin-sub">“Easy” = top of the range, 2–3 reps spare, pain in the green. It moves you up a rung next time.</p>';
