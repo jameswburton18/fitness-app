@@ -300,13 +300,13 @@ details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3);
 /* tempo pacer for slow reps: tap to start, tap to stop; it never advances the session */
 .pace{display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 88%, transparent); color:var(--ink2); font-size:.8rem; font-weight:700}
 .pace svg{width:14px; height:14px; fill:currentColor}
-.pace.run{width:212px; padding:6px 12px; color:var(--ink)}
-.pace .pw{width:44px; text-align:left; font-family:"Bricolage Grotesque",sans-serif; font-size:1rem; font-weight:800; letter-spacing:.02em}
+.pace.run{width:236px; min-height:52px; padding:6px 14px; color:var(--ink)}
+.pace .pw{width:62px; text-align:left; font-family:"Bricolage Grotesque",sans-serif; font-size:1.3rem; font-weight:800; letter-spacing:.01em}
 .pace.dn .pw{color:var(--rest)} .pace.upp .pw{color:var(--accent)}
-.pace .pb{flex:1; height:8px; border-radius:4px; background:var(--bg3); overflow:hidden}
-.pace .pb i{display:block; height:100%; width:0; border-radius:4px; background:var(--rest)}
+.pace .pb{flex:1; height:10px; border-radius:5px; background:var(--bg3); overflow:hidden}
+.pace .pb i{display:block; height:100%; width:0; border-radius:5px; background:var(--rest)}
 .pace.upp .pb i{background:var(--accent)}
-.pace .pr{min-width:44px; text-align:right; font-size:.8rem; color:var(--ink2)}
+.pace .pr{min-width:48px; text-align:right; font-size:.95rem; color:var(--ink2)}
 .pace.fin{color:var(--good); border-color:color-mix(in srgb, var(--good) 50%, var(--line))}
 .p-paused{position:absolute; inset:0; display:grid; place-items:center; background:color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter:blur(2px);
   font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.6rem; letter-spacing:.02em; opacity:0; pointer-events:none; transition:opacity .2s; z-index:3}
@@ -1785,7 +1785,7 @@ function wireCheckin(){
     const el=document.getElementById('ck-'+k); if(!el) return;
     const mark=()=>{ el.dataset.touched='1'; el.closest('.ck-row').classList.remove('unrated'); document.getElementById('ckv-'+k).textContent=el.value; };
     // a tap on the thumb counts too (no value change); a scroll that starts on it ends in pointercancel instead
-    ['input','change','pointerup','keyup'].forEach(ev=>el.addEventListener(ev, mark));
+    ['input','change','pointerup'].forEach(ev=>el.addEventListener(ev, mark));
   });
 }
 // Returns true if anything was rated. Merges into today's entry so a knee-mode score isn't lost.
