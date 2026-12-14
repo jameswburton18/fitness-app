@@ -133,6 +133,7 @@ nav button.on{color:var(--accent)}
   display:flex; justify-content:space-between; align-items:center; font-size:.92rem; font-weight:600;
 }
 .swap-list button span{color:var(--ink3); font-weight:500; font-size:.8rem}
+.swap-list button[aria-pressed="true"]{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg3))}
 
 /* ============ plan / library ============ */
 .week-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
@@ -200,6 +201,10 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 @keyframes segin{from{transform:scale(.5,.4); opacity:.15}}
 .lu .demo-stage{height:190px}
 .lu-dose{font-size:.84rem !important; margin:6px 0 12px !important}
+.wk-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.wk-sum{font-size:.8rem; color:var(--ink3); font-weight:600; white-space:nowrap}
+.wk-sum b{color:var(--ink); font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:.95rem}
+.wk-sum .stk{color:var(--accent)}
 .road-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
 .road-head .eyebrow{color:var(--good)}
 .road-n{font-size:.8rem; font-weight:700; color:var(--ink2); white-space:nowrap}
@@ -567,12 +572,6 @@ button.ws{padding:4px 0 2px; border-radius:12px}
   <section class="screen on" id="scr-today">
     <div class="block-line" id="block-line"></div>
 
-    <div class="stat-row">
-      <div class="stat"><div class="v num" id="st-week">0</div><div class="l">this week</div></div>
-      <div class="stat"><div class="v num" id="st-rehab">0/3</div><div class="l">rehab days</div></div>
-      <div class="stat"><div class="v num" id="st-streak">0</div><div class="l">week streak</div></div>
-    </div>
-
     <div class="card knee-card" id="gate-card" hidden></div>
     <div class="today-hero">
       <div class="eyebrow" id="today-eyebrow">Today</div>
@@ -596,7 +595,7 @@ button.ws{padding:4px 0 2px; border-radius:12px}
     <div class="card" id="road-today"></div>
 
     <div class="card">
-      <div class="eyebrow">This week</div>
+      <div class="wk-head"><div class="eyebrow">This week</div><div class="wk-sum" id="wk-sum"></div></div>
       <div class="week-strip" id="week-strip"></div>
       <div class="legend"><span><i class="k"></i>Rehab day</span><span><i class="d"></i>Done</span><span class="lg-hint">Tap a day to see it</span></div>
     </div>
@@ -1347,7 +1346,7 @@ const $ = s => document.querySelector(s);
 function moveInd(){ const bs=[...document.querySelectorAll('nav button')], i=bs.findIndex(x=>x.classList.contains('on')); $('#nav-ind').style.transform='translateX('+(i*100)+'%)'; }
 document.querySelectorAll('nav button').forEach(b=>{
   b.addEventListener('click', ()=>{
-    if(!b.classList.contains('on')) viewDate=null; // coming back to Today shows today
+    if(!b.classList.contains('on')){ viewDate=null; viewSid=null; } // coming back to Today shows today
     document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on', x===b));
     moveInd();
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
@@ -1378,9 +1377,16 @@ function benchDue(){ const t=lastTest(); return !t || daysBetween(t.d, todayISO(
 let heroStage=null;
 // Look ahead: the hero can show another day's session. null = today.
 let viewDate=null, lastPvKey=null;
+// "Something else instead": preview another session in the hero before starting it. null = none.
+let viewSid=null;
+function heroIntoView(){
+  const hero=$('.today-hero'), y=hero.getBoundingClientRect().top+window.scrollY-12;
+  if(hero.getBoundingClientRect().top<0 || hero.getBoundingClientRect().top>window.innerHeight*0.5) window.scrollTo({top:y, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function peekSwap(id){ viewSid = viewSid===id ? null : id; viewDate=null; buzz(6); renderToday(); heroIntoView(); }
 const DAYLONG = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 function peekDay(d){
-  viewDate = (!d || d===todayISO() || d===viewDate) ? null : d;
+  viewDate = (!d || d===todayISO() || d===viewDate) ? null : d; viewSid=null;
   buzz(6); renderToday();
   const hero=$('.today-hero'), y=hero.getBoundingClientRect().top+window.scrollY-12;
   if(hero.getBoundingClientRect().top<0) window.scrollTo({top:y, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -1391,26 +1397,28 @@ function renderToday(){
   const dow = dowMon0(now);
   const sid = WEEK[dow];
   if(viewDate===todayISO()) viewDate=null;
-  const peek = !!viewDate;
-  const vday = peek ? viewDate : todayISO();
+  if(viewSid && (viewDate || !SESSIONS[viewSid] || viewSid===sid)) viewSid=null;
+  const swap = !!viewSid;
+  const peek = !!viewDate || swap;
+  const vday = viewDate || todayISO();
   const vdow = dowMon0(new Date(vday+'T12:00'));
-  const vsid = WEEK[vdow];
+  const vsid = swap ? viewSid : WEEK[vdow];
   const s = SESSIONS[vsid];
-  const did = doneOn(vday);
+  const did = !swap && doneOn(vday);
   const off = daysBetween(todayISO(), vday);
 
   const wk = blockWeek();
   $('#block-line').innerHTML = '<span>Rehab block · week '+Math.min(wk,8)+' of 8</span><span class="bar"><i style="width:'+Math.min(100,wk/8*100)+'%"></i></span>'+
     (wk>=6 ? '<span class="rt">'+(wk>8?'time to reassess':'reassess soon')+'</span>' : '');
 
-  $('#st-week').textContent = weekCount(0);
-  $('#st-rehab').textContent = rehabCount(0)+'/3';
+  // this week's numbers live on the week card, so the session sits at the top of Today
   let streak = weekCount(0)>=1 ? 1 : 0; for(let w=1; w<520; w++){ if(weekCount(w)>=3) streak++; else break; }
-  $('#st-streak').textContent = streak;
+  $('#wk-sum').innerHTML = '<b class="num">'+weekCount(0)+'</b> done · rehab <b class="num">'+rehabCount(0)+'/3</b>'+
+    (streak ? ' · <span class="stk"><b class="num">'+streak+'</b>-week streak</span>' : '');
 
   $('.today-hero').classList.toggle('peek', peek);
   const when = off===1 ? 'Tomorrow · '+DAYNAMES[vdow] : off===-1 ? 'Yesterday · '+DAYNAMES[vdow] : DAYLONG[vdow];
-  $('#today-eyebrow').textContent = peek ? (when + (s.rehab?' · rehab day':'') + (did?' · done':''))
+  $('#today-eyebrow').textContent = swap ? ('Instead of '+SESSIONS[sid].title) : peek ? (when + (s.rehab?' · rehab day':'') + (did?' · done':''))
     : did ? 'Done for today' : ('Today · ' + DAYNAMES[dow] + (s.rehab?' · rehab day':''));
   $('#today-title').textContent = s.title;
   $('#today-meta').textContent = (vsid==='rest' ? '' : '~'+estMins(vsid)+' min · ') + s.desc;
@@ -1431,7 +1439,12 @@ function renderToday(){
   } else if(heroStage) heroStage.pause();
 
   const act = $('#today-action');
-  if(peek){
+  if(swap){
+    act.innerHTML = '<button class="big-btn" id="swap-go">Start this instead</button>'+
+      '<div class="peek-acts" style="margin-top:8px"><button class="link-btn" id="peek-back">← Back to today’s session</button></div>';
+    $('#swap-go').addEventListener('click', ()=>{ viewSid=null; startSession(vsid); });
+    $('#peek-back').addEventListener('click', ()=>peekSwap(null));
+  } else if(peek){
     act.innerHTML = '<div class="peek-acts"><button class="ghost-btn" id="peek-back">← Back to today</button>'+
       (vsid!=='rest' && vsid!==sid ? '<button class="link-btn" id="peek-go">Do it today</button>' : '')+'</div>';
     $('#peek-back').addEventListener('click', ()=>peekDay(null));
@@ -1486,8 +1499,9 @@ function renderToday(){
   const swaps = $('#swap-list'); swaps.innerHTML='';
   Object.keys(SESSIONS).filter(x=>x!==sid && x!=='rest').forEach(id=>{
     const b=document.createElement('button');
-    b.innerHTML = esc(SESSIONS[id].title)+'<span>~'+estMins(id)+' min</span>';
-    b.addEventListener('click', ()=>startSession(id));
+    b.innerHTML = esc(SESSIONS[id].title)+'<span>~'+estMins(id)+' min ›</span>';
+    b.setAttribute('aria-pressed', String(id===viewSid));
+    b.addEventListener('click', ()=>peekSwap(id));
     swaps.appendChild(b);
   });
 
