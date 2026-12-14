@@ -1541,7 +1541,7 @@ function roadCheckpoints(){
       val:(L===null||R===null)?'not measured yet':'L '+L+' · R '+R, target:'25 each side, single-leg', frac:(L===null||R===null)?0:Math.min(1,Math.min(L,R)/25)},
     painCp('toeKneel','Toe kneel'),
     painCp('stepDown','Step-downs'),
-    {label:'Knee ladder', measured:true, met:kn>=KNEE_SPRING, val:'rung '+(kn+1)+(kn>=KNEE_SPRING?'':' · needs '+(KNEE_SPRING+1)),
+    {label:'Knee ladder', measured:true, met:kn>=KNEE_SPRING, val:'rung '+(kn+1)+(kn>=KNEE_SPRING?'':' → '+(KNEE_SPRING+1)),
       target:'up to '+LADDERS.knee.levels[KNEE_SPRING].n.toLowerCase(), frac:Math.min(1,(kn+1)/(KNEE_SPRING+1))},
   ];
 }
