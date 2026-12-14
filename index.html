@@ -2355,7 +2355,7 @@ function finishSession(early){
     store.set('levels',levels); saveCheckin(); closeModal(); render();
     if(held) toast(held);
     else if(ups.length){ buzz([20,40,30]); toast('Up a rung next time: '+ups.join(', ')); }
-  });
+  }, {once:true}); // the sheet stays tappable while it slides away: a double tap must not move a ladder twice
 }
 
 /* ---- exercise demo sheet (Library, Today preview) ---- */
