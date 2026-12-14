@@ -182,6 +182,18 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 .ck-head .cv{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.1rem}
 .ck-row input[type=range]{width:100%; accent-color:var(--accent); height:28px}
 .ck-scale{display:flex; justify-content:space-between; font-size:.68rem; color:var(--ink3)}
+/* check-in sliders start "not rated": only the ones you move get logged */
+.ck-row.unrated input[type=range]{opacity:.4; filter:grayscale(1)}
+.ck-row.unrated .cv{font-family:inherit; font-size:.78rem; font-weight:600; color:var(--ink3)}
+.ck-intro{font-size:.84rem !important; margin:6px 0 2px !important}
+details.ck-opt{margin-top:10px; border-top:1px solid var(--line); padding:12px 0 2px}
+details.ck-opt summary{font-size:.95rem; min-height:32px}
+details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3); font-size:.82rem; margin-left:6px}
+.fin-q{font-size:1rem; font-weight:700; margin:14px 0 0}
+.fin-sub{font-size:.82rem !important; margin:2px 0 4px !important; color:var(--ink3) !important}
+.fin-foot{position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom)); background:var(--bg2); padding:12px 0 calc(20px + env(safe-area-inset-bottom)); margin:6px 0 calc(-20px - env(safe-area-inset-bottom)); box-shadow:0 -14px 14px -8px var(--bg2)}
+.fin-hero.slim .fin-check{width:60px; height:60px; margin:0 auto 4px}
+.fin-hero.slim h2{margin-bottom:0}
 
 /* ============ progress ============ */
 .hist{display:flex; flex-direction:column}
@@ -1101,7 +1113,7 @@ const kneeDays = () => kneeMode ? daysBetween(kneeMode.since, todayISO())+1 : 0;
 function kneeLogs(){ return kneeMode ? painLog.filter(p=>p.d>=kneeMode.since && typeof p.knee==='number') : []; }
 function kneeSuggest(){
   if(kneeMode) return false;
-  const p=lastPain(); if(!p || typeof p.knee!=='number') return false;
+  const p=lastScore('knee'); if(!p) return false;
   if(kneeGate.result && kneeGate.result.km && kneeGate.result.d===todayISO()) return false; // the morning-check card is already offering it
   return p.knee>=3 && daysBetween(p.d, todayISO())<=2 && store.get('kneeDismissed',null)!==p.d;
 }
@@ -1440,7 +1452,7 @@ function renderKneeCard(){
     c.innerHTML='<div class="eyebrow">Knee mode finished</div><p>'+(ended.auto?'Three calm scores in a row. ':'')+
       'You’re back on <strong>'+esc(curDef('knee').n)+'</strong>, one rung lower than before. It moves up again after settled next mornings.</p>';
   } else if(kneeSuggest()){
-    const p=lastPain();
+    const p=lastScore('knee');
     c.hidden=false;
     c.innerHTML='<div class="eyebrow">Knee grumbling?</div><p>You logged the knee at '+p.knee+'/10. Knee mode swaps squats and step-ups for shallow tendon wall sits until three calm scores in a row, then eases you back in.</p>'+
       '<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost-btn" id="km-on">Turn on knee mode</button><button class="link-btn" id="km-no">Not now</button></div>';
@@ -1620,33 +1632,38 @@ $('#btn-bench-today').addEventListener('click', openBench);
 /* ---- body check-in + trends ---- */
 function lastPain(){ return painLog.length ? painLog[painLog.length-1] : null; }
 
+// The most recent check-in that actually scored this area (days can be partial).
+function lastScore(k){ for(let i=painLog.length-1;i>=0;i--){ if(typeof painLog[i][k]==='number') return painLog[i]; } return null; }
+// Sliders start "not rated". Only the areas you actually move or tap get logged, so an untouched
+// slider never copies yesterday's number into today.
 function checkinHTML(){
-  const prev = lastPain();
-  return '<h3 style="margin-top:14px">Body check-in</h3>'+
-    '<p style="margin:2px 0 4px">How is each area <em>today</em>? 0 = didn’t notice it, 10 = really bad.</p>'+
+  return '<p class="ck-intro">0 = didn’t notice it, 10 = really bad. Only the ones you move are saved.</p>'+
     AREAS.map(([k,label])=>{
-      const v = prev && typeof prev[k]==='number' ? prev[k] : 2;
-      return '<div class="ck-row"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="ckv-'+k+'">'+v+'</span></div>'+
-        '<input type="range" min="0" max="10" step="1" value="'+v+'" id="ck-'+k+'">'+
-        '<div class="ck-scale"><span>quiet</span><span>bad</span></div></div>';
+      const p = lastScore(k), v = p ? p[k] : 2;
+      return '<div class="ck-row unrated"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="ckv-'+k+'">not rated</span></div>'+
+        '<input type="range" min="0" max="10" step="1" value="'+v+'" id="ck-'+k+'" aria-label="'+label+', 0 quiet to 10 bad">'+
+        '<div class="ck-scale"><span>quiet</span><span>'+(p ? 'last time '+p[k] : '')+'</span><span>bad</span></div></div>';
     }).join('');
 }
 function wireCheckin(){
   AREAS.forEach(([k])=>{
-    const el=document.getElementById('ck-'+k);
-    if(el) el.addEventListener('input', ()=>{ document.getElementById('ckv-'+k).textContent=el.value; });
+    const el=document.getElementById('ck-'+k); if(!el) return;
+    const mark=()=>{ el.dataset.touched='1'; el.closest('.ck-row').classList.remove('unrated'); document.getElementById('ckv-'+k).textContent=el.value; };
+    // a tap on the thumb counts too (no value change); a scroll that starts on it ends in pointercancel instead
+    ['input','change','pointerup','keyup'].forEach(ev=>el.addEventListener(ev, mark));
   });
 }
+// Returns true if anything was rated. Merges into today's entry so a knee-mode score isn't lost.
 function saveCheckin(){
-  const entry={d:todayISO()};
-  let any=false;
-  AREAS.forEach(([k])=>{ const el=document.getElementById('ck-'+k); if(el){ entry[k]=+el.value; any=true; } });
-  if(!any) return;
-  painLog = painLog.filter(p=>p.d!==entry.d); // one entry per day, last write wins
-  painLog.push(entry);
-  painLog.sort((a,b)=>a.d<b.d?-1:1);
+  const d=todayISO(), vals={};
+  AREAS.forEach(([k])=>{ const el=document.getElementById('ck-'+k); if(el && el.dataset.touched) vals[k]=+el.value; });
+  if(!Object.keys(vals).length) return false;
+  const e=painLog.find(p=>p.d===d);
+  if(e) Object.assign(e, vals);
+  else { painLog.push(Object.assign({d}, vals)); painLog.sort((a,b)=>a.d<b.d?-1:1); }
   store.set('pain', painLog);
   checkKneeExit();
+  return true;
 }
 
 function sparkline(points, max, W){ // points: [{d, v}] on a fixed 0–max scale
@@ -1690,9 +1707,12 @@ function renderTrends(){
 }
 
 function openCheckin(){
-  openModal('<h2>Body check-in</h2>'+checkinHTML()+'<button class="big-btn" id="ck-save" style="margin-top:14px">Save</button>');
+  openModal('<h2>Body check-in</h2><p style="margin:0">How is each area <em>today</em>?</p>'+checkinHTML()+'<button class="big-btn" id="ck-save" style="margin-top:14px">Save</button>');
   wireCheckin();
-  document.getElementById('ck-save').addEventListener('click', ()=>{ saveCheckin(); closeModal(); render(); });
+  document.getElementById('ck-save').addEventListener('click', ()=>{
+    if(!saveCheckin()){ toast('Move a slider to rate it'); return; }
+    closeModal(); render(); toast('Saved');
+  });
 }
 $('#btn-checkin').addEventListener('click', openCheckin);
 
@@ -2079,23 +2099,23 @@ function finishSession(early){
   if(!early) say('Session complete. Nice work.');
   closePlayer();
   burst();
-  let h='<div class="fin-hero"><svg class="fin-check" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M27 45l11 11 23-24"/></svg>'+
+  let h='<div class="fin-hero slim"><svg class="fin-check" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M27 45l11 11 23-24"/></svg>'+
     '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p></div>'+
     '<div class="fin-stats"><div><b class="num">'+mins+'</b><span>minutes</span></div><div><b class="num">'+setsDone+'</b><span>sets</span></div><div><b class="num">'+weekCount(0)+'</b><span>this week</span></div></div>';
   if(usedSlots.length){
-    h+='<p>How did the ladder work feel? "Easy" (top of the range, 2–3 reps spare, pain in the green) moves you up a rung for next time.</p>';
+    h+='<h3 class="fin-q">How did each one feel?</h3><p class="fin-sub">“Easy” = top of the range, 2–3 reps spare, pain in the green. It moves you up a rung next time.</p>';
     usedSlots.forEach(id=>{
       const L=LADDERS[id], cur=lvl(id);
       h+='<div class="fb-row" data-slot="'+id+'"><div class="fn">'+esc(curDef(id).n)+'<span>'+esc(L.name)+' · rung '+(cur+1)+' of '+L.levels.length+'</span></div>'+
          '<div class="fb-btns"><button data-fb="down">Hard</button><button data-fb="keep" class="sel-keep">Right</button><button data-fb="up">Easy</button></div></div>';
     });
     if(usedSlots.includes('knee'))
-      h+='<p class="km-note">The knee waits for tomorrow morning: Today will ask how it feels. "Easy" plus '+passesNeeded(lvl('knee'))+' settled mornings in a row moves it up. Still sore drops it a rung.</p>';
+      h+='<p class="km-note fin-sub">Knee: Today asks tomorrow morning how it feels. “Easy” plus '+passesNeeded(lvl('knee'))+' settled mornings moves it up.</p>';
   } else {
     h+='<p>Nice work. Consistency is the whole game.</p>';
   }
-  h+=checkinHTML();
-  h+='<button class="big-btn" id="fb-close" style="margin-top:16px">Save & close</button>';
+  h+='<details class="ck-opt"><summary><span>How does your body feel?<em>optional</em></span><span class="chev">›</span></summary>'+checkinHTML()+'</details>';
+  h+='<div class="fin-foot"><button class="big-btn" id="fb-close">Save & close</button></div>';
   openModal(h);
   wireCheckin();
   document.querySelectorAll('.fb-btns button').forEach(b=>{
@@ -2106,19 +2126,22 @@ function finishSession(early){
     });
   });
   $('#fb-close').addEventListener('click', ()=>{
-    let held='';
+    let held='', ups=[];
     document.querySelectorAll('.fb-row[data-slot]').forEach(row=>{
       const id=row.dataset.slot, c=row.dataset.choice;
       if(id==='knee'){ kneeSessionDone(c); return; }
       if(c==='up'){
         // springy toe rungs also load the knee tendon, so they wait for the knee ladder
         if(id==='toe' && lvl('toe')+1>=TOE_SPRING && lvl('knee')<KNEE_SPRING){ held='Pogo hops wait until the knee ladder reaches '+LADDERS.knee.levels[KNEE_SPRING].n+'.'; return; }
-        levels[id]=Math.min(LADDERS[id].levels.length-1, lvl(id)+1);
+        const was=lvl(id);
+        levels[id]=Math.min(LADDERS[id].levels.length-1, was+1);
+        if(lvl(id)>was) ups.push(curDef(id).n);
       }
       if(c==='down') levels[id]=Math.max(0, lvl(id)-1);
     });
     store.set('levels',levels); saveCheckin(); closeModal(); render();
     if(held) toast(held);
+    else if(ups.length){ buzz([20,40,30]); toast('Up a rung next time: '+ups.join(', ')); }
   });
 }
 
