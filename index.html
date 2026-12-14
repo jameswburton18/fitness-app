@@ -1719,33 +1719,40 @@ function renderBench(){
 let metro=null;
 function stopMetro(){ if(metro){ clearInterval(metro); metro=null; } const m=document.getElementById('metro-btn'); if(m){ m.classList.remove('on'); m.textContent='▶ Metronome'; } }
 function openBench(){
-  const prev = lastTest() || {};
-  const stepper = (k,label,v) => '<div><label for="t-'+k+'">'+label+'</label><div class="stepper"><button type="button" data-step="'+k+'" data-d="-1" aria-label="minus">−</button><input type="number" inputmode="numeric" min="0" max="99" id="t-'+k+'" value="'+v+'"><button type="button" data-step="'+k+'" data-d="1" aria-label="plus">+</button></div></div>';
-  const slider = (k,label,v) => '<div class="ck-row" style="border:none;padding:4px 0 0"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="tv-'+k+'">'+v+'</span></div><input type="range" min="0" max="10" step="1" value="'+v+'" id="t-'+k+'"><div class="ck-scale"><span>no pain</span><span>bad</span></div></div>';
+  // Nothing starts filled in: only what you measure today is saved, so last time's numbers are never logged again.
+  const last = k => lastTestVal(k);
+  const stepper = (k,label,v) => '<div><label for="t-'+k+'">'+label+(last(k)!==null?' · last '+last(k):'')+'</label><div class="stepper"><button type="button" data-step="'+k+'" data-d="-1" aria-label="minus">−</button><input type="number" inputmode="numeric" min="0" max="99" id="t-'+k+'" value="" placeholder="–" data-start="'+(last(k)??v)+'"><button type="button" data-step="'+k+'" data-d="1" aria-label="plus">+</button></div></div>';
+  const slider = (k,label,v) => '<div class="ck-row unrated" style="border:none;padding:4px 0 0"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="tv-'+k+'">not measured</span></div><input type="range" min="0" max="10" step="1" value="'+(last(k)??v)+'" id="t-'+k+'" aria-label="'+label+', 0 no pain to 10 bad"><div class="ck-scale"><span>no pain</span><span>'+(last(k)!==null?'last time '+last(k):'')+'</span><span>bad</span></div></div>';
   openModal(
     '<h2>Benchmarks</h2><p>Same conditions each time: barefoot, before a session.</p>'+
     '<div class="test-block"><h3>1 · Single-leg calf raises to fatigue</h3>'+
       '<p>Flat floor, fingertips on a wall. Up on one beat, down on the next. Full height every rep. Stop when you can’t reach full height or keep the beat. Count on each leg.</p>'+
       '<button type="button" class="metro" id="metro-btn">▶ Metronome</button>'+
-      '<div class="test-pair">'+stepper('calfL','Left',prev.calfL??16)+stepper('calfR','Right',prev.calfR??16)+'</div></div>'+
+      '<div class="test-pair">'+stepper('calfL','Left',16)+stepper('calfR','Right',16)+'</div></div>'+
     '<div class="test-block"><h3>2 · Toe: toes-tucked kneel</h3>'+
       '<p>Kneel with your toes tucked under, hands on the floor, and ease back toward your heels for 10s. Go only as far as you’re willing. Rate the toe.</p>'+
-      slider('toeKneel','Toe pain', prev.toeKneel??3)+'</div>'+
+      slider('toeKneel','Toe pain', 3)+'</div>'+
     '<div class="test-block"><h3>3 · Knee: 10 slow step-downs, right leg</h3>'+
       '<p>From the bottom stair, 3s down. Prop your phone up and film it from the front to check the knee.</p>'+
-      slider('stepDown','Knee pain', prev.stepDown??2)+
+      slider('stepDown','Knee pain', 2)+
       '<div class="fb-row" style="border:none"><div class="fn">Knee drifts inward?</div><div class="fb-btns" id="drift-btns">'+
-        DRIFT.map((x,i)=>'<button type="button" data-drift="'+i+'"'+((prev.drift??1)===i?' class="sel-keep"':'')+'>'+x+'</button>').join('')+'</div></div></div>'+
+        DRIFT.map((x,i)=>'<button type="button" data-drift="'+i+'">'+x+'</button>').join('')+'</div></div></div>'+
     '<div class="test-block"><h3>4 · Knee: sit on your haunches</h3>'+
       '<p>Hold something, lower into a full squat for 10s. Stop at the first real twinge.</p>'+
-      slider('haunch','Knee pain', prev.haunch??3)+'</div>'+
+      slider('haunch','Knee pain', 3)+'</div>'+
     '<button class="big-btn" id="bench-save" style="margin-top:14px">Save benchmarks</button>'
   );
-  let drift = prev.drift ?? 1;
+  let drift = null; // not saved unless tapped
   document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{
-    const el=document.getElementById('t-'+b.dataset.step); el.value=Math.max(0, Math.min(99, (+el.value||0)+(+b.dataset.d)));
+    // the first tap on an empty count starts from last time's number
+    const el=document.getElementById('t-'+b.dataset.step), v=el.value.trim()==='' ? +el.dataset.start : (+el.value||0);
+    el.value=Math.max(0, Math.min(99, v+(+b.dataset.d)));
   }));
-  ['toeKneel','stepDown','haunch'].forEach(k=>{ const el=document.getElementById('t-'+k); el.addEventListener('input', ()=>{ document.getElementById('tv-'+k).textContent=el.value; }); });
+  ['toeKneel','stepDown','haunch'].forEach(k=>{
+    const el=document.getElementById('t-'+k);
+    const mark=()=>{ el.dataset.touched='1'; el.closest('.ck-row').classList.remove('unrated'); document.getElementById('tv-'+k).textContent=el.value; };
+    ['input','change','pointerup'].forEach(ev=>el.addEventListener(ev, mark));
+  });
   document.querySelectorAll('[data-drift]').forEach(b=>b.addEventListener('click', ()=>{
     document.querySelectorAll('[data-drift]').forEach(x=>x.className=''); b.className='sel-keep'; drift=+b.dataset.drift;
   }));
@@ -1758,11 +1765,16 @@ function openBench(){
   });
   document.getElementById('bench-save').addEventListener('click', ()=>{
     const metBefore=roadCheckpoints().filter(c=>c.met).map(c=>c.label);
-    const e={d:todayISO()};
-    ['calfL','calfR'].forEach(k=>{ e[k]=Math.max(0, Math.round(+document.getElementById('t-'+k).value||0)); });
-    ['toeKneel','stepDown','haunch'].forEach(k=>{ e[k]=+document.getElementById('t-'+k).value; });
-    e.drift=drift;
-    tests = tests.filter(x=>x.d!==e.d); tests.push(e); tests.sort((a,b)=>a.d<b.d?-1:1);
+    const vals={};
+    ['calfL','calfR'].forEach(k=>{ const el=document.getElementById('t-'+k), v=Math.round(+el.value);
+      if(el.value.trim()!=='' && Number.isFinite(v)) vals[k]=Math.max(0, Math.min(99, v)); });
+    ['toeKneel','stepDown','haunch'].forEach(k=>{ const el=document.getElementById('t-'+k); if(el.dataset.touched) vals[k]=+el.value; });
+    if(drift!==null) vals.drift=drift;
+    if(!Object.keys(vals).length){ toast('Nothing measured yet'); return; }
+    // one entry per day: a second save today fills in what's new and keeps the rest
+    const d=todayISO(), e=tests.find(x=>x.d===d);
+    if(e) Object.assign(e, vals);
+    else { tests.push(Object.assign({d}, vals)); tests.sort((a,b)=>a.d<b.d?-1:1); }
     store.set('tests', tests); closeModal(); render();
     // a road-back checkpoint newly met is a milestone: say so
     const cps=roadCheckpoints(), fresh=cps.filter(c=>c.met && !metBefore.includes(c.label));
