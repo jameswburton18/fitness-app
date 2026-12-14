@@ -183,6 +183,23 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 .ck-row input[type=range]{width:100%; accent-color:var(--accent); height:28px}
 .ck-scale{display:flex; justify-content:space-between; font-size:.68rem; color:var(--ink3)}
 /* check-in sliders start "not rated": only the ones you move get logged */
+/* knee level-up moment */
+.lu{text-align:center}
+.lu-badge{width:64px; height:64px; margin:2px auto 8px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--good) 18%, var(--bg3)); border:2px solid var(--good); animation:lupop .6s cubic-bezier(.3,1.6,.5,1) both}
+.lu-badge svg{width:30px; height:30px; stroke:var(--good); fill:none; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round}
+@keyframes lupop{from{transform:scale(.4); opacity:0}}
+.lu .eyebrow{color:var(--good)}
+.lu h2{font-size:1.45rem !important; margin:4px 0 4px !important; letter-spacing:-.01em}
+.lu-track{text-align:left; background:var(--bg3); border-radius:14px; padding:10px 12px 12px; margin:12px 0 4px}
+.lu-lbl{display:flex; justify-content:space-between; gap:8px; font-size:.78rem; font-weight:700; color:var(--ink2)}
+.lu-lbl .num{color:var(--good)}
+.lu-segs{display:flex; gap:6px; margin-top:8px}
+.lu-segs i{flex:1; height:10px; border-radius:5px; background:var(--bg2); border:1px solid var(--line)}
+.lu-segs i.on{background:color-mix(in srgb, var(--good) 45%, var(--bg2)); border-color:transparent}
+.lu-segs i.new{background:var(--good); border-color:var(--good); box-shadow:0 0 0 3px color-mix(in srgb, var(--good) 28%, transparent); animation:segin .7s .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes segin{from{transform:scale(.5,.4); opacity:.15}}
+.lu .demo-stage{height:190px}
+.lu-dose{font-size:.84rem !important; margin:6px 0 12px !important}
 .road-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
 .road-head .eyebrow{color:var(--good)}
 .road-n{font-size:.8rem; font-weight:700; color:var(--ink2); white-space:nowrap}
@@ -1184,13 +1201,14 @@ function expireGate(){
 }
 function resolveGate(ans){
   const p=kneeGate.pending; if(!p) return;
+  let levelUp=null;
   const L=LADDERS.knee, cur=lvl('knee'), name=i=>esc(rungDef('knee',i).n);
   let msg='', km=false;
   if(ans==='ok'){
     kneeGate.passes = p.rating==='down' ? 1 : kneeGate.passes+1;
     const need=passesNeeded(cur), n=kneeGate.passes;
     if(p.rating==='up' && n>=need && cur===p.rung && cur<L.levels.length-1){
-      levels.knee=cur+1; kneeGate.passes=0;
+      levels.knee=cur+1; kneeGate.passes=0; levelUp={from:cur, to:cur+1, need};
       const st=L.levels[cur+1].stage;
       msg='Settled '+need+' mornings in a row. You’re up to <strong>'+name(cur+1)+'</strong>.'+
         (st!==L.levels[cur].stage ? ' That starts <strong>Stage '+st+': '+esc(KNEE_STAGES[st].t)+'</strong>. Go gently the first time.' : '');
@@ -1210,7 +1228,31 @@ function resolveGate(ans){
     if(ans==='worse'){ km=true; msg+=' If it’s still grumbling tomorrow, knee mode swaps the squats for shallow holds until it calms down.'; }
   }
   kneeGate.pending=null; kneeGate.result={d:todayISO(), ans, msg, km};
-  store.set('levels', levels); saveGate(); buzz(8); render();
+  store.set('levels', levels); saveGate(); render();
+  if(levelUp) openLevelUp(levelUp); else buzz(8);
+}
+
+/* The rarest win in the app: the knee ladder moving up. Show the new move, where it sits in its stage, and mark it. */
+let luStage=null;
+function openLevelUp(u){
+  const L=LADDERS.knee, i=u.to, st=L.levels[i].stage, def=rungDef('knee', i);
+  const inStage=L.levels.map((v,j)=>j).filter(j=>L.levels[j].stage===st), pos=inStage.indexOf(i)+1;
+  const newStage = L.levels[u.from].stage!==st;
+  const dose = def.mode==='time' ? (def.sets+' × '+def.secs+'s'+(def.perSide?' / side':'')) : (def.sets+' × '+def.reps);
+  openModal('<div class="lu"><div class="lu-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".45"/></svg></div>'+
+    '<div class="eyebrow">Knee ladder · level up</div><h2>'+esc(def.n)+'</h2>'+
+    '<p style="margin:0">Settled '+u.need+' mornings in a row. '+(newStage ? 'That starts <strong>Stage '+st+': '+esc(KNEE_STAGES[st].t)+'</strong>. Go gently the first time.' : 'Your next knee session uses it.')+'</p>'+
+    '<div class="lu-track"><div class="lu-lbl"><span>Stage '+st+' · '+esc(KNEE_STAGES[st].t)+'</span><span class="num">rung '+pos+' of '+inStage.length+'</span></div>'+
+      '<div class="lu-segs">'+inStage.map(j=>'<i class="'+(j<i?'on':j===i?'new':'')+'"></i>').join('')+'</div></div>'+
+    '<div class="demo-stage"><div class="p-fig" id="lu-fig"></div></div>'+
+    '<p class="lu-dose"><strong>'+esc(dose)+'</strong> · '+esc(def.d)+'</p>'+
+    '<button class="big-btn" id="lu-ok">Nice. Got it</button></div>',
+    ()=>{ if(luStage){ luStage.destroy(); luStage=null; } });
+  const host=document.getElementById('lu-fig'), mv=moveFor(def.n);
+  if(window.Figure && mv){ luStage=Figure.Stage(host,{aspect:stageAspect(host)}); luStage.set(mv).play(); }
+  else host.parentNode.style.display='none';
+  $('#lu-ok').addEventListener('click', ()=>closeModal());
+  buzz([30,60,30,60,120]); pbeep(660,.1); pbeep(880,.1,.12); pbeep(1320,.22,.24); burst();
 }
 function renderGateCard(){
   const c=$('#gate-card'); expireGate();
