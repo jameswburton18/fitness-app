@@ -1753,12 +1753,20 @@ function openBench(){
     m.classList.add('on'); m.textContent='■ Stop metronome';
   });
   document.getElementById('bench-save').addEventListener('click', ()=>{
+    const metBefore=roadCheckpoints().filter(c=>c.met).map(c=>c.label);
     const e={d:todayISO()};
     ['calfL','calfR'].forEach(k=>{ e[k]=Math.max(0, Math.round(+document.getElementById('t-'+k).value||0)); });
     ['toeKneel','stepDown','haunch'].forEach(k=>{ e[k]=+document.getElementById('t-'+k).value; });
     e.drift=drift;
     tests = tests.filter(x=>x.d!==e.d); tests.push(e); tests.sort((a,b)=>a.d<b.d?-1:1);
     store.set('tests', tests); closeModal(); render();
+    // a road-back checkpoint newly met is a milestone: say so
+    const cps=roadCheckpoints(), fresh=cps.filter(c=>c.met && !metBefore.includes(c.label));
+    if(fresh.length){
+      const all=cps.every(c=>c.met);
+      buzz([30,50,30,50,90]); if(all) burst();
+      toast(all ? 'All 4 checkpoints met. Pogo hops are next' : 'Checkpoint met: '+fresh.map(c=>c.label.toLowerCase()).join(', '));
+    }
   });
 }
 $('#btn-bench').addEventListener('click', openBench);
