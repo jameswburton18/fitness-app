@@ -1541,7 +1541,7 @@ function roadCheckpoints(){
       val:(L===null||R===null)?'not measured yet':'L '+L+' · R '+R, target:'25 each side, single-leg', frac:(L===null||R===null)?0:Math.min(1,Math.min(L,R)/25)},
     painCp('toeKneel','Toe kneel'),
     painCp('stepDown','Step-downs'),
-    {label:'Knee ladder', measured:true, met:kn>=KNEE_SPRING, val:'rung '+(kn+1)+' of '+(KNEE_SPRING+1),
+    {label:'Knee ladder', measured:true, met:kn>=KNEE_SPRING, val:'rung '+(kn+1)+(kn>=KNEE_SPRING?'':' · needs '+(KNEE_SPRING+1)),
       target:'up to '+LADDERS.knee.levels[KNEE_SPRING].n.toLowerCase(), frac:Math.min(1,(kn+1)/(KNEE_SPRING+1))},
   ];
 }
@@ -1554,7 +1554,7 @@ function renderRoad(){
   const count='<b class="num">'+met+'</b> of '+N+' checkpoints met';
   const t=$('#road-today');
   t.innerHTML='<div class="road-head"><div class="eyebrow">Road back to football</div><div class="road-n">'+count+'</div></div>'+
-    '<p class="road-t">'+(done?'Step 1 done: pogo hops are next':'Step 1 of 4 · ready for pogo hops')+'</p>'+
+    '<p class="road-t">'+(done?'Step 1 done: pogo hops are next':'Step 1 of 4 · working toward pogo hops')+'</p>'+
     '<div class="road-grid">'+cps.map(c=>cpHTML(c,false)).join('')+'</div>'+
     '<button type="button" class="road-more" id="road-more"><span>'+(cps.some(c=>!c.measured)?'Benchmarks fill in the gaps. See the whole road':'See the whole road')+'</span><span class="chev">›</span></button>';
   $('#road-more').onclick=()=>{ document.querySelector('nav button[data-scr=plan]').click(); const r=$('#road-plan'); if(r) window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-12}); };
