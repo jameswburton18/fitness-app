@@ -421,6 +421,8 @@ details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3);
 .fb-row:last-of-type{border-bottom:none}
 .fb-row .fn{font-weight:600; font-size:.9rem; flex:1}
 .fb-row .fn span{display:block; font-weight:500; font-size:.78rem; color:var(--ink3)}
+.fb-row .fn span.up{color:var(--good); font-weight:600}
+.fb-row .fn span.down{color:var(--ink2); font-weight:600}
 .fb-btns{display:flex; gap:0; background:var(--bg3); border-radius:12px; padding:3px; border:1px solid var(--line)}
 .fb-btns button{border-radius:9px; padding:7px 11px; font-size:.8rem; font-weight:700; color:var(--ink2); transition:background .2s, color .2s, transform .15s}
 .fb-btns button:active{transform:scale(.92)}
@@ -1237,7 +1239,7 @@ function resolveGate(ans){
                : 'You stay on <strong>'+name(cur)+'</strong> for now.';
     if(ans==='worse'){ km=true; msg+=' If it’s still grumbling tomorrow, knee mode swaps the squats for shallow holds until it calms down.'; }
   }
-  kneeGate.pending=null; kneeGate.result={d:todayISO(), ans, msg, km};
+  kneeGate.pending=null; kneeGate.result={d:todayISO(), ans, msg, km, up:levelUp||undefined};
   store.set('levels', levels); saveGate(); render();
   if(levelUp) openLevelUp(levelUp); else buzz(8);
 }
@@ -1277,10 +1279,12 @@ function renderGateCard(){
     c.querySelectorAll('[data-gate]').forEach(b=>b.addEventListener('click', ()=>resolveGate(b.dataset.gate)));
   } else if(r && r.d===todayISO() && !r.hidden && !kneeMode){
     c.hidden=false;
-    c.innerHTML='<div class="eyebrow">Knee · morning check</div><p>'+r.msg+'</p>'+
-      (r.km ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost-btn" id="gc-km">Turn on knee mode now</button><button class="link-btn" id="gc-hide">Not now</button></div>'
+    c.innerHTML='<div class="eyebrow">'+(r.up?'Knee · level up':'Knee · morning check')+'</div><p>'+r.msg+'</p>'+
+      (r.up ? '<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><button class="ghost-btn" id="gc-see">See the new move</button><button class="link-btn" id="gc-hide">Hide</button></div>' :
+       r.km ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost-btn" id="gc-km">Turn on knee mode now</button><button class="link-btn" id="gc-hide">Not now</button></div>'
             : '<button class="link-btn" id="gc-hide">Hide</button>');
     const k=$('#gc-km'); if(k) k.addEventListener('click', startKneeMode);
+    const see=$('#gc-see'); if(see) see.addEventListener('click', ()=>openDemo(rungDef('knee', Math.min(r.up.to, LADDERS.knee.levels.length-1))));
     $('#gc-hide').addEventListener('click', ()=>{ kneeGate.result.hidden=true; saveGate(); render(); });
   } else c.hidden=true;
 }
@@ -2279,7 +2283,12 @@ function finishSession(early){
     h+='<h3 class="fin-q">How did each one feel?</h3><p class="fin-sub">“Easy” = top of the range, 2–3 reps spare, pain in the green. It moves you up a rung next time.</p>';
     usedSlots.forEach(id=>{
       const L=LADDERS[id], cur=lvl(id);
-      h+='<div class="fb-row" data-slot="'+id+'"><div class="fn">'+esc(curDef(id).n)+'<span>'+esc(L.name)+' · rung '+(cur+1)+' of '+L.levels.length+'</span></div>'+
+      const base=esc(L.name)+' · rung '+(cur+1)+' of '+L.levels.length;
+      const nxt = id==='knee' ? 'Easy: up after settled mornings'
+        : (id==='toe' && cur+1>=TOE_SPRING && lvl('knee')<KNEE_SPRING) ? 'Easy: pogo hops wait for the knee'
+        : cur<L.levels.length-1 ? 'Next time: '+rungDef(id,cur+1).n : 'Top rung. Nice';
+      const prv = cur>0 ? 'Next time: '+rungDef(id,cur-1).n : 'Already the first rung';
+      h+='<div class="fb-row" data-slot="'+id+'" data-base="'+base+'" data-up="'+esc(nxt)+'" data-down="'+esc(prv)+'"><div class="fn">'+esc(curDef(id).n)+'<span class="fb-sub">'+base+'</span></div>'+
          '<div class="fb-btns"><button data-fb="down">Hard</button><button data-fb="keep" class="sel-keep">Right</button><button data-fb="up">Easy</button></div></div>';
     });
     if(usedSlots.includes('knee'))
@@ -2296,6 +2305,8 @@ function finishSession(early){
       const row=b.closest('.fb-row'); row.querySelectorAll('button').forEach(x=>x.className='');
       b.className = b.dataset.fb==='up'?'sel-up':b.dataset.fb==='down'?'sel-down':'sel-keep';
       row.dataset.choice=b.dataset.fb; buzz(8);
+      const sub=row.querySelector('.fb-sub'); sub.textContent = b.dataset.fb==='up' ? row.dataset.up : b.dataset.fb==='down' ? row.dataset.down : row.dataset.base;
+      sub.classList.toggle('up', b.dataset.fb==='up'); sub.classList.toggle('down', b.dataset.fb==='down');
     });
   });
   $('#fb-close').addEventListener('click', ()=>{
