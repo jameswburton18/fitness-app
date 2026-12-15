@@ -133,6 +133,7 @@ nav button.on{color:var(--accent)}
   display:flex; justify-content:space-between; align-items:center; font-size:.92rem; font-weight:600;
 }
 .swap-list button span{color:var(--ink3); font-weight:500; font-size:.8rem}
+.swap-list button[aria-pressed="true"]{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg3))}
 
 /* ============ plan / library ============ */
 .week-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
@@ -182,6 +183,65 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 .ck-head .cv{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.1rem}
 .ck-row input[type=range]{width:100%; accent-color:var(--accent); height:28px}
 .ck-scale{display:flex; justify-content:space-between; font-size:.68rem; color:var(--ink3)}
+/* check-in sliders start "not rated": only the ones you move get logged */
+/* knee level-up moment */
+.lu{text-align:center}
+.lu-badge{width:64px; height:64px; margin:2px auto 8px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--good) 18%, var(--bg3)); border:2px solid var(--good); animation:lupop .6s cubic-bezier(.3,1.6,.5,1) both}
+.lu-badge svg{width:30px; height:30px; stroke:var(--good); fill:none; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round}
+@keyframes lupop{from{transform:scale(.4); opacity:0}}
+.lu .eyebrow{color:var(--good)}
+.lu h2{font-size:1.45rem !important; margin:4px 0 4px !important; letter-spacing:-.01em}
+.lu-track{text-align:left; background:var(--bg3); border-radius:14px; padding:10px 12px 12px; margin:12px 0 4px}
+.lu-lbl{display:flex; justify-content:space-between; gap:8px; font-size:.78rem; font-weight:700; color:var(--ink2)}
+.lu-lbl .num{color:var(--good)}
+.lu-segs{display:flex; gap:6px; margin-top:8px}
+.lu-segs i{flex:1; height:10px; border-radius:5px; background:var(--bg2); border:1px solid var(--line)}
+.lu-segs i.on{background:color-mix(in srgb, var(--good) 45%, var(--bg2)); border-color:transparent}
+.lu-segs i.new{background:var(--good); border-color:var(--good); box-shadow:0 0 0 3px color-mix(in srgb, var(--good) 28%, transparent); animation:segin .7s .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes segin{from{transform:scale(.5,.4); opacity:.15}}
+.lu .demo-stage{height:190px}
+.lu-dose{font-size:.84rem !important; margin:6px 0 12px !important}
+.wk-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.wk-sum{font-size:.8rem; color:var(--ink3); font-weight:600; white-space:nowrap}
+.wk-sum b{color:var(--ink); font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:.95rem}
+.wk-sum .stk{color:var(--accent)}
+.road-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.road-head .eyebrow{color:var(--good)}
+.road-n{font-size:.8rem; font-weight:700; color:var(--ink2); white-space:nowrap}
+.road-n b{font-family:"Bricolage Grotesque",sans-serif; font-size:1.05rem; font-weight:800; color:var(--ink)}
+.road-t{font-weight:700; font-size:1rem; margin:4px 0 0}
+.road-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:12px}
+.cp{display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:3px 8px; min-width:0}
+.cp .cl{font-weight:600; font-size:.84rem; min-width:0}
+.cp .cv{font-size:.8rem; font-weight:700; color:var(--ink2); white-space:nowrap}
+.cp .cb{grid-column:1/-1; height:6px; border-radius:3px; background:var(--bg3); overflow:hidden}
+.cp .cb i{display:block; height:100%; border-radius:3px; background:var(--rest); transform-origin:left; animation:cpfill .7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes cpfill{from{transform:scaleX(0)}}
+.cp .ct{grid-column:1/-1; font-size:.75rem; color:var(--ink3)}
+.cp.met .cb i{background:var(--good)}
+.cp.met .cv{color:var(--good)}
+.cp.unm .cv{color:var(--ink3); font-weight:600}
+.road-full .road-grid{grid-template-columns:1fr; gap:14px}
+.road-more{display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:12px; padding:10px 0 0; border-top:1px solid var(--line); font-size:.85rem; font-weight:600; color:var(--ink2); min-height:44px}
+.road-more .chev{color:var(--ink3)}
+.gates .st{display:table; margin:0 0 4px; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border-radius:999px; background:var(--bg3); color:var(--ink3); vertical-align:1px}
+.gates .st.now{background:color-mix(in srgb, var(--good) 22%, var(--bg3)); color:var(--good)}
+.ck-row.unrated input[type=range]{opacity:.4; filter:grayscale(1)}
+.ck-row.unrated .cv{font-family:inherit; font-size:.78rem; font-weight:600; color:var(--ink3)}
+.ck-intro{font-size:.84rem !important; margin:6px 0 2px !important}
+details.ck-opt{margin-top:10px; border-top:1px solid var(--line); padding:12px 0 2px}
+details.ck-opt summary{font-size:.95rem; min-height:32px}
+details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3); font-size:.82rem; margin-left:6px}
+.fin-q{font-size:1rem; font-weight:700; margin:12px 0 0}
+.fin-sub{font-size:.82rem !important; margin:2px 0 4px !important; color:var(--ink3) !important}
+.fin-foot{position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom)); background:var(--bg2); padding:12px 0 calc(20px + env(safe-area-inset-bottom)); margin:6px 0 calc(-20px - env(safe-area-inset-bottom)); box-shadow:0 -14px 14px -8px var(--bg2)}
+.fin-win{display:inline-block; margin:10px 0 0 !important; padding:6px 14px; border-radius:999px; background:color-mix(in srgb, var(--good) 18%, var(--bg3)); color:var(--good) !important; font-weight:700; font-size:.85rem !important; animation:rise .4s .5s both}
+.fin-hero.slim .fin-check{width:52px; height:52px; margin:0 auto 2px}
+.fin-hero.slim ~ .fin-stats{margin:10px 0 2px}
+.fin-hero.slim ~ .fin-stats div{padding:7px 8px}
+.fin-hero.slim ~ .fin-stats b{font-size:1.3rem}
+.fin-hero.slim ~ .fb-row{padding:7px 0}
+.fin-hero.slim h2{margin-bottom:0}
 
 /* ============ progress ============ */
 .hist{display:flex; flex-direction:column}
@@ -241,6 +301,17 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 .p-chip.next{background:var(--rest); color:var(--bg); border-color:var(--rest)}
 .p-chip:empty{display:none}
 .p-tempo{position:absolute; right:12px; top:10px; font-size:.7rem; font-weight:700; color:var(--ink3); z-index:2}
+/* tempo pacer for slow reps: tap to start, tap to stop; it never advances the session */
+.pace{display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 88%, transparent); color:var(--ink2); font-size:.8rem; font-weight:700}
+.pace svg{width:14px; height:14px; fill:currentColor}
+.pace.run{width:236px; min-height:52px; padding:6px 14px; color:var(--ink)}
+.pace .pw{width:62px; text-align:left; font-family:"Bricolage Grotesque",sans-serif; font-size:1.3rem; font-weight:800; letter-spacing:.01em}
+.pace.dn .pw{color:var(--rest)} .pace.upp .pw{color:var(--accent)}
+.pace .pb{flex:1; height:10px; border-radius:5px; background:var(--bg3); overflow:hidden}
+.pace .pb i{display:block; height:100%; width:0; border-radius:5px; background:var(--rest)}
+.pace.upp .pb i{background:var(--accent)}
+.pace .pr{min-width:48px; text-align:right; font-size:.95rem; color:var(--ink2)}
+.pace.fin{color:var(--good); border-color:color-mix(in srgb, var(--good) 50%, var(--line))}
 .p-paused{position:absolute; inset:0; display:grid; place-items:center; background:color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter:blur(2px);
   font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.6rem; letter-spacing:.02em; opacity:0; pointer-events:none; transition:opacity .2s; z-index:3}
 #player.is-paused .p-paused{opacity:1}
@@ -355,6 +426,8 @@ summary .sub{display:block; font-weight:500; font-size:.8rem; color:var(--ink3)}
 .fb-row:last-of-type{border-bottom:none}
 .fb-row .fn{font-weight:600; font-size:.9rem; flex:1}
 .fb-row .fn span{display:block; font-weight:500; font-size:.78rem; color:var(--ink3)}
+.fb-row .fn span.up{color:var(--good); font-weight:600}
+.fb-row .fn span.down{color:var(--ink2); font-weight:600}
 .fb-btns{display:flex; gap:0; background:var(--bg3); border-radius:12px; padding:3px; border:1px solid var(--line)}
 .fb-btns button{border-radius:9px; padding:7px 11px; font-size:.8rem; font-weight:700; color:var(--ink2); transition:background .2s, color .2s, transform .15s}
 .fb-btns button:active{transform:scale(.92)}
@@ -517,12 +590,6 @@ button.ws{padding:4px 0 2px; border-radius:12px}
   <section class="screen on" id="scr-today">
     <div class="block-line" id="block-line"></div>
 
-    <div class="stat-row">
-      <div class="stat"><div class="v num" id="st-week">0</div><div class="l">this week</div></div>
-      <div class="stat"><div class="v num" id="st-rehab">0/3</div><div class="l">rehab days</div></div>
-      <div class="stat"><div class="v num" id="st-streak">0</div><div class="l">week streak</div></div>
-    </div>
-
     <div class="card knee-card" id="gate-card" hidden></div>
     <div class="today-hero">
       <div class="eyebrow" id="today-eyebrow">Today</div>
@@ -543,8 +610,10 @@ button.ws{padding:4px 0 2px; border-radius:12px}
       <button class="ghost-btn" id="btn-bench-today" style="margin-top:10px">Do benchmarks</button>
     </div>
 
+    <div class="card" id="road-today"></div>
+
     <div class="card">
-      <div class="eyebrow">This week</div>
+      <div class="wk-head"><div class="eyebrow">This week</div><div class="wk-sum" id="wk-sum"></div></div>
       <div class="week-strip" id="week-strip"></div>
       <div class="legend"><span><i class="k"></i>Rehab day</span><span><i class="d"></i>Done</span><span class="lg-hint">Tap a day to see it</span></div>
     </div>
@@ -611,11 +680,11 @@ button.ws{padding:4px 0 2px; border-radius:12px}
       <p><strong>The knee is stricter.</strong> Tendons react the next day, so it also needs the next morning to be back to normal: “Easy” plus 2 settled mornings in a row (3 in stage 1). Sore the next morning drops it a rung.</p>
     </div>
 
-    <div class="card">
-      <div class="eyebrow">Back to running and football</div>
+    <div class="card road-full" id="road-plan">
+      <div class="road-head"><div class="eyebrow">Road back to football</div><div class="road-n" id="road-plan-n"></div></div>
       <p>Running puts about 4–5× bodyweight through the kneecap, and it’s the same toe push-off that re-hurt it. So it’s gated:</p>
-      <ol class="gates">
-        <li><strong>25 single-leg calf raises each side</strong>, toe kneel ≤2/10, step-downs ≤2/10, and the knee ladder at the single-leg decline squat → start pogo hops (toe ladder).</li>
+      <ol class="gates" id="road-steps">
+        <li><strong>25 single-leg calf raises each side</strong>, toe kneel ≤2/10, step-downs ≤2/10, and the knee ladder at the single-leg decline squat → start pogo hops (toe ladder).<div id="road-plan-cps"></div></li>
         <li><strong>3 × 20s pogo hops, fine the next morning</strong> → walk-jog: 1 min jog / 1 min walk × 8, three times a week. Add a minute of jogging per block each week while it stays green.</li>
         <li><strong>20 min easy continuous jog</strong> plus comfortable skipping → strides at 70–80%, then 90%.</li>
         <li><strong>Strides feel normal</strong> → turning and cutting drills, then a training session before a match. Stiff-soled boots or a carbon insole protect the toe.</li>
@@ -1101,7 +1170,7 @@ const kneeDays = () => kneeMode ? daysBetween(kneeMode.since, todayISO())+1 : 0;
 function kneeLogs(){ return kneeMode ? painLog.filter(p=>p.d>=kneeMode.since && typeof p.knee==='number') : []; }
 function kneeSuggest(){
   if(kneeMode) return false;
-  const p=lastPain(); if(!p || typeof p.knee!=='number') return false;
+  const p=lastScore('knee'); if(!p) return false;
   if(kneeGate.result && kneeGate.result.km && kneeGate.result.d===todayISO()) return false; // the morning-check card is already offering it
   return p.knee>=3 && daysBetween(p.d, todayISO())<=2 && store.get('kneeDismissed',null)!==p.d;
 }
@@ -1149,13 +1218,14 @@ function expireGate(){
 }
 function resolveGate(ans){
   const p=kneeGate.pending; if(!p) return;
+  let levelUp=null;
   const L=LADDERS.knee, cur=lvl('knee'), name=i=>esc(rungDef('knee',i).n);
   let msg='', km=false;
   if(ans==='ok'){
     kneeGate.passes = p.rating==='down' ? 1 : kneeGate.passes+1;
     const need=passesNeeded(cur), n=kneeGate.passes;
     if(p.rating==='up' && n>=need && cur===p.rung && cur<L.levels.length-1){
-      levels.knee=cur+1; kneeGate.passes=0;
+      levels.knee=cur+1; kneeGate.passes=0; levelUp={from:cur, to:cur+1, need};
       const st=L.levels[cur+1].stage;
       msg='Settled '+need+' mornings in a row. You’re up to <strong>'+name(cur+1)+'</strong>.'+
         (st!==L.levels[cur].stage ? ' That starts <strong>Stage '+st+': '+esc(KNEE_STAGES[st].t)+'</strong>. Go gently the first time.' : '');
@@ -1174,8 +1244,32 @@ function resolveGate(ans){
                : 'You stay on <strong>'+name(cur)+'</strong> for now.';
     if(ans==='worse'){ km=true; msg+=' If it’s still grumbling tomorrow, knee mode swaps the squats for shallow holds until it calms down.'; }
   }
-  kneeGate.pending=null; kneeGate.result={d:todayISO(), ans, msg, km};
-  store.set('levels', levels); saveGate(); buzz(8); render();
+  kneeGate.pending=null; kneeGate.result={d:todayISO(), ans, msg, km, up:levelUp||undefined};
+  store.set('levels', levels); saveGate(); render();
+  if(levelUp) openLevelUp(levelUp); else buzz(8);
+}
+
+/* The rarest win in the app: the knee ladder moving up. Show the new move, where it sits in its stage, and mark it. */
+let luStage=null;
+function openLevelUp(u){
+  const L=LADDERS.knee, i=u.to, st=L.levels[i].stage, def=rungDef('knee', i);
+  const inStage=L.levels.map((v,j)=>j).filter(j=>L.levels[j].stage===st), pos=inStage.indexOf(i)+1;
+  const newStage = L.levels[u.from].stage!==st;
+  const dose = def.mode==='time' ? (def.sets+' × '+def.secs+'s'+(def.perSide?' / side':'')) : (def.sets+' × '+def.reps);
+  openModal('<div class="lu"><div class="lu-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".45"/></svg></div>'+
+    '<div class="eyebrow">Knee ladder · level up</div><h2>'+esc(def.n)+'</h2>'+
+    '<p style="margin:0">Settled '+u.need+' mornings in a row. '+(newStage ? 'That starts <strong>Stage '+st+': '+esc(KNEE_STAGES[st].t)+'</strong>. Go gently the first time.' : 'Your next knee session uses it.')+'</p>'+
+    '<div class="lu-track"><div class="lu-lbl"><span>Stage '+st+' · '+esc(KNEE_STAGES[st].t)+'</span><span class="num">rung '+pos+' of '+inStage.length+'</span></div>'+
+      '<div class="lu-segs">'+inStage.map(j=>'<i class="'+(j<i?'on':j===i?'new':'')+'"></i>').join('')+'</div></div>'+
+    '<div class="demo-stage"><div class="p-fig" id="lu-fig"></div></div>'+
+    '<p class="lu-dose"><strong>'+esc(dose)+'</strong> · '+esc(def.d)+'</p>'+
+    '<button class="big-btn" id="lu-ok">Nice. Got it</button></div>',
+    ()=>{ if(luStage){ luStage.destroy(); luStage=null; } });
+  const host=document.getElementById('lu-fig'), mv=moveFor(def.n);
+  if(window.Figure && mv){ luStage=Figure.Stage(host,{aspect:stageAspect(host)}); luStage.set(mv).play(); }
+  else host.parentNode.style.display='none';
+  $('#lu-ok').addEventListener('click', ()=>closeModal());
+  buzz([30,60,30,60,120]); pbeep(660,.1); pbeep(880,.1,.12); pbeep(1320,.22,.24); burst();
 }
 function renderGateCard(){
   const c=$('#gate-card'); expireGate();
@@ -1190,10 +1284,12 @@ function renderGateCard(){
     c.querySelectorAll('[data-gate]').forEach(b=>b.addEventListener('click', ()=>resolveGate(b.dataset.gate)));
   } else if(r && r.d===todayISO() && !r.hidden && !kneeMode){
     c.hidden=false;
-    c.innerHTML='<div class="eyebrow">Knee · morning check</div><p>'+r.msg+'</p>'+
-      (r.km ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost-btn" id="gc-km">Turn on knee mode now</button><button class="link-btn" id="gc-hide">Not now</button></div>'
+    c.innerHTML='<div class="eyebrow">'+(r.up?'Knee · level up':'Knee · morning check')+'</div><p>'+r.msg+'</p>'+
+      (r.up ? '<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><button class="ghost-btn" id="gc-see">See the new move</button><button class="link-btn" id="gc-hide">Hide</button></div>' :
+       r.km ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost-btn" id="gc-km">Turn on knee mode now</button><button class="link-btn" id="gc-hide">Not now</button></div>'
             : '<button class="link-btn" id="gc-hide">Hide</button>');
     const k=$('#gc-km'); if(k) k.addEventListener('click', startKneeMode);
+    const see=$('#gc-see'); if(see) see.addEventListener('click', ()=>openDemo(rungDef('knee', Math.min(r.up.to, LADDERS.knee.levels.length-1))));
     $('#gc-hide').addEventListener('click', ()=>{ kneeGate.result.hidden=true; saveGate(); render(); });
   } else c.hidden=true;
 }
@@ -1270,7 +1366,7 @@ const $ = s => document.querySelector(s);
 function moveInd(){ const bs=[...document.querySelectorAll('nav button')], i=bs.findIndex(x=>x.classList.contains('on')); $('#nav-ind').style.transform='translateX('+(i*100)+'%)'; }
 document.querySelectorAll('nav button').forEach(b=>{
   b.addEventListener('click', ()=>{
-    if(!b.classList.contains('on')) viewDate=null; // coming back to Today shows today
+    if(!b.classList.contains('on')){ viewDate=null; viewSid=null; } // coming back to Today shows today
     document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on', x===b));
     moveInd();
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
@@ -1301,9 +1397,16 @@ function benchDue(){ const t=lastTest(); return !t || daysBetween(t.d, todayISO(
 let heroStage=null;
 // Look ahead: the hero can show another day's session. null = today.
 let viewDate=null, lastPvKey=null;
+// "Something else instead": preview another session in the hero before starting it. null = none.
+let viewSid=null;
+function heroIntoView(){
+  const hero=$('.today-hero'), y=hero.getBoundingClientRect().top+window.scrollY-12;
+  if(hero.getBoundingClientRect().top<0 || hero.getBoundingClientRect().top>window.innerHeight*0.5) window.scrollTo({top:y, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function peekSwap(id){ viewSid = viewSid===id ? null : id; viewDate=null; buzz(6); renderToday(); heroIntoView(); }
 const DAYLONG = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 function peekDay(d){
-  viewDate = (!d || d===todayISO() || d===viewDate) ? null : d;
+  viewDate = (!d || d===todayISO() || d===viewDate) ? null : d; viewSid=null;
   buzz(6); renderToday();
   const hero=$('.today-hero'), y=hero.getBoundingClientRect().top+window.scrollY-12;
   if(hero.getBoundingClientRect().top<0) window.scrollTo({top:y, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -1314,26 +1417,28 @@ function renderToday(){
   const dow = dowMon0(now);
   const sid = WEEK[dow];
   if(viewDate===todayISO()) viewDate=null;
-  const peek = !!viewDate;
-  const vday = peek ? viewDate : todayISO();
+  if(viewSid && (viewDate || !SESSIONS[viewSid] || viewSid===sid)) viewSid=null;
+  const swap = !!viewSid;
+  const peek = !!viewDate || swap;
+  const vday = viewDate || todayISO();
   const vdow = dowMon0(new Date(vday+'T12:00'));
-  const vsid = WEEK[vdow];
+  const vsid = swap ? viewSid : WEEK[vdow];
   const s = SESSIONS[vsid];
-  const did = doneOn(vday);
+  const did = !swap && doneOn(vday);
   const off = daysBetween(todayISO(), vday);
 
   const wk = blockWeek();
   $('#block-line').innerHTML = '<span>Rehab block · week '+Math.min(wk,8)+' of 8</span><span class="bar"><i style="width:'+Math.min(100,wk/8*100)+'%"></i></span>'+
     (wk>=6 ? '<span class="rt">'+(wk>8?'time to reassess':'reassess soon')+'</span>' : '');
 
-  $('#st-week').textContent = weekCount(0);
-  $('#st-rehab').textContent = rehabCount(0)+'/3';
+  // this week's numbers live on the week card, so the session sits at the top of Today
   let streak = weekCount(0)>=1 ? 1 : 0; for(let w=1; w<520; w++){ if(weekCount(w)>=3) streak++; else break; }
-  $('#st-streak').textContent = streak;
+  $('#wk-sum').innerHTML = '<b class="num">'+weekCount(0)+'</b> done · rehab <b class="num">'+rehabCount(0)+'/3</b>'+
+    (streak ? ' · <span class="stk"><b class="num">'+streak+'</b>-week streak</span>' : '');
 
   $('.today-hero').classList.toggle('peek', peek);
   const when = off===1 ? 'Tomorrow · '+DAYNAMES[vdow] : off===-1 ? 'Yesterday · '+DAYNAMES[vdow] : DAYLONG[vdow];
-  $('#today-eyebrow').textContent = peek ? (when + (s.rehab?' · rehab day':'') + (did?' · done':''))
+  $('#today-eyebrow').textContent = swap ? ('Instead of '+SESSIONS[sid].title) : peek ? (when + (s.rehab?' · rehab day':'') + (did?' · done':''))
     : did ? 'Done for today' : ('Today · ' + DAYNAMES[dow] + (s.rehab?' · rehab day':''));
   $('#today-title').textContent = s.title;
   $('#today-meta').textContent = (vsid==='rest' ? '' : '~'+estMins(vsid)+' min · ') + s.desc;
@@ -1354,7 +1459,12 @@ function renderToday(){
   } else if(heroStage) heroStage.pause();
 
   const act = $('#today-action');
-  if(peek){
+  if(swap){
+    act.innerHTML = '<button class="big-btn" id="swap-go">Start this instead</button>'+
+      '<div class="peek-acts" style="margin-top:8px"><button class="link-btn" id="peek-back">← Back to today’s session</button></div>';
+    $('#swap-go').addEventListener('click', ()=>{ viewSid=null; startSession(vsid); });
+    $('#peek-back').addEventListener('click', ()=>peekSwap(null));
+  } else if(peek){
     act.innerHTML = '<div class="peek-acts"><button class="ghost-btn" id="peek-back">← Back to today</button>'+
       (vsid!=='rest' && vsid!==sid ? '<button class="link-btn" id="peek-go">Do it today</button>' : '')+'</div>';
     $('#peek-back').addEventListener('click', ()=>peekDay(null));
@@ -1409,12 +1519,53 @@ function renderToday(){
   const swaps = $('#swap-list'); swaps.innerHTML='';
   Object.keys(SESSIONS).filter(x=>x!==sid && x!=='rest').forEach(id=>{
     const b=document.createElement('button');
-    b.innerHTML = esc(SESSIONS[id].title)+'<span>~'+estMins(id)+' min</span>';
-    b.addEventListener('click', ()=>startSession(id));
+    b.innerHTML = esc(SESSIONS[id].title)+'<span>~'+estMins(id)+' min ›</span>';
+    b.setAttribute('aria-pressed', String(id===viewSid));
+    b.addEventListener('click', ()=>peekSwap(id));
     swaps.appendChild(b);
   });
 
   $('#rehab-tip').textContent = REHAB_TIPS[(now.getDate()+dow) % REHAB_TIPS.length];
+}
+
+/* ---- road back to football: the step-1 checkpoints from the Plan, live from benchmarks and the knee ladder ---- */
+// The latest benchmark that measured this key (older entries or partial days may lack it).
+function lastTestVal(k){ for(let i=tests.length-1;i>=0;i--){ if(typeof tests[i][k]==='number') return tests[i][k]; } return null; }
+function roadCheckpoints(){
+  const L=lastTestVal('calfL'), R=lastTestVal('calfR');
+  const painCp = (k, label) => { const v=lastTestVal(k);
+    return {label, measured:v!==null, met:v!==null && v<=2, val:v===null?'not measured yet':v+'/10', target:'needs ≤2/10', frac:v===null?0:Math.max(0,Math.min(1,(10-v)/8))}; };
+  const kn=lvl('knee');
+  return [
+    {label:'Calf raises', measured:L!==null&&R!==null, met:L>=25&&R>=25,
+      val:(L===null||R===null)?'not measured yet':'L '+L+' · R '+R, target:'25 each side, single-leg', frac:(L===null||R===null)?0:Math.min(1,Math.min(L,R)/25)},
+    painCp('toeKneel','Toe kneel'),
+    painCp('stepDown','Step-downs'),
+    {label:'Knee ladder', measured:true, met:kn>=KNEE_SPRING, val:'rung '+(kn+1)+(kn>=KNEE_SPRING?'':' → '+(KNEE_SPRING+1)),
+      target:'up to '+LADDERS.knee.levels[KNEE_SPRING].n.toLowerCase(), frac:Math.min(1,(kn+1)/(KNEE_SPRING+1))},
+  ];
+}
+function cpHTML(c, full){
+  return '<div class="cp'+(c.met?' met':'')+(c.measured?'':' unm')+'"><span class="cl">'+(c.met?'✓ ':'')+esc(c.label)+'</span><span class="cv num">'+esc(c.val)+'</span>'+
+    '<span class="cb"><i style="width:'+Math.round(c.frac*100)+'%"></i></span>'+(full?'<span class="ct">'+esc(c.target)+'</span>':'')+'</div>';
+}
+function renderRoad(){
+  const cps=roadCheckpoints(), met=cps.filter(c=>c.met).length, N=cps.length, done=met===N;
+  const count='<b class="num">'+met+'</b> of '+N+' checkpoints met';
+  const t=$('#road-today');
+  t.innerHTML='<div class="road-head"><div class="eyebrow">Road back to football</div><div class="road-n">'+count+'</div></div>'+
+    '<p class="road-t">'+(done?'Step 1 done: pogo hops are next':'Step 1 of 4 · working toward pogo hops')+'</p>'+
+    '<div class="road-grid">'+cps.map(c=>cpHTML(c,false)).join('')+'</div>'+
+    '<button type="button" class="road-more" id="road-more"><span>'+(cps.some(c=>!c.measured)?'Benchmarks fill in the gaps. See the whole road':'See the whole road')+'</span><span class="chev">›</span></button>';
+  $('#road-more').onclick=()=>{ document.querySelector('nav button[data-scr=plan]').click(); const r=$('#road-plan'); if(r) window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-12}); };
+  $('#road-plan-n').innerHTML=count;
+  $('#road-plan-cps').innerHTML='<div class="road-grid">'+cps.map(c=>cpHTML(c,true)).join('')+'</div>';
+  // where you are on the road: step 1 until its checkpoints are all met
+  const cur = done ? 1 : 0;
+  [...document.querySelectorAll('#road-steps > li')].forEach((li,i)=>{
+    let st=li.querySelector('.st'); if(!st){ st=document.createElement('span'); st.className='st'; li.prepend(st); }
+    st.className='st'+(i===cur?' now':''); st.textContent = i===cur ? 'you are here' : i<cur ? 'done' : 'later';
+  });
 }
 
 function renderKneeCard(){
@@ -1440,7 +1591,7 @@ function renderKneeCard(){
     c.innerHTML='<div class="eyebrow">Knee mode finished</div><p>'+(ended.auto?'Three calm scores in a row. ':'')+
       'You’re back on <strong>'+esc(curDef('knee').n)+'</strong>, one rung lower than before. It moves up again after settled next mornings.</p>';
   } else if(kneeSuggest()){
-    const p=lastPain();
+    const p=lastScore('knee');
     c.hidden=false;
     c.innerHTML='<div class="eyebrow">Knee grumbling?</div><p>You logged the knee at '+p.knee+'/10. Knee mode swaps squats and step-ups for shallow tendon wall sits until three calm scores in a row, then eases you back in.</p>'+
       '<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost-btn" id="km-on">Turn on knee mode</button><button class="link-btn" id="km-no">Not now</button></div>';
@@ -1568,33 +1719,40 @@ function renderBench(){
 let metro=null;
 function stopMetro(){ if(metro){ clearInterval(metro); metro=null; } const m=document.getElementById('metro-btn'); if(m){ m.classList.remove('on'); m.textContent='▶ Metronome'; } }
 function openBench(){
-  const prev = lastTest() || {};
-  const stepper = (k,label,v) => '<div><label for="t-'+k+'">'+label+'</label><div class="stepper"><button type="button" data-step="'+k+'" data-d="-1" aria-label="minus">−</button><input type="number" inputmode="numeric" min="0" max="99" id="t-'+k+'" value="'+v+'"><button type="button" data-step="'+k+'" data-d="1" aria-label="plus">+</button></div></div>';
-  const slider = (k,label,v) => '<div class="ck-row" style="border:none;padding:4px 0 0"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="tv-'+k+'">'+v+'</span></div><input type="range" min="0" max="10" step="1" value="'+v+'" id="t-'+k+'"><div class="ck-scale"><span>no pain</span><span>bad</span></div></div>';
+  // Nothing starts filled in: only what you measure today is saved, so last time's numbers are never logged again.
+  const last = k => lastTestVal(k);
+  const stepper = (k,label,v) => '<div><label for="t-'+k+'">'+label+(last(k)!==null?' · last '+last(k):'')+'</label><div class="stepper"><button type="button" data-step="'+k+'" data-d="-1" aria-label="minus">−</button><input type="number" inputmode="numeric" min="0" max="99" id="t-'+k+'" value="" placeholder="–" data-start="'+(last(k)??v)+'"><button type="button" data-step="'+k+'" data-d="1" aria-label="plus">+</button></div></div>';
+  const slider = (k,label,v) => '<div class="ck-row unrated" style="border:none;padding:4px 0 0"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="tv-'+k+'">not measured</span></div><input type="range" min="0" max="10" step="1" value="'+(last(k)??v)+'" id="t-'+k+'" aria-label="'+label+', 0 no pain to 10 bad"><div class="ck-scale"><span>no pain</span><span>'+(last(k)!==null?'last time '+last(k):'')+'</span><span>bad</span></div></div>';
   openModal(
     '<h2>Benchmarks</h2><p>Same conditions each time: barefoot, before a session.</p>'+
     '<div class="test-block"><h3>1 · Single-leg calf raises to fatigue</h3>'+
       '<p>Flat floor, fingertips on a wall. Up on one beat, down on the next. Full height every rep. Stop when you can’t reach full height or keep the beat. Count on each leg.</p>'+
       '<button type="button" class="metro" id="metro-btn">▶ Metronome</button>'+
-      '<div class="test-pair">'+stepper('calfL','Left',prev.calfL??16)+stepper('calfR','Right',prev.calfR??16)+'</div></div>'+
+      '<div class="test-pair">'+stepper('calfL','Left',16)+stepper('calfR','Right',16)+'</div></div>'+
     '<div class="test-block"><h3>2 · Toe: toes-tucked kneel</h3>'+
       '<p>Kneel with your toes tucked under, hands on the floor, and ease back toward your heels for 10s. Go only as far as you’re willing. Rate the toe.</p>'+
-      slider('toeKneel','Toe pain', prev.toeKneel??3)+'</div>'+
+      slider('toeKneel','Toe pain', 3)+'</div>'+
     '<div class="test-block"><h3>3 · Knee: 10 slow step-downs, right leg</h3>'+
       '<p>From the bottom stair, 3s down. Prop your phone up and film it from the front to check the knee.</p>'+
-      slider('stepDown','Knee pain', prev.stepDown??2)+
+      slider('stepDown','Knee pain', 2)+
       '<div class="fb-row" style="border:none"><div class="fn">Knee drifts inward?</div><div class="fb-btns" id="drift-btns">'+
-        DRIFT.map((x,i)=>'<button type="button" data-drift="'+i+'"'+((prev.drift??1)===i?' class="sel-keep"':'')+'>'+x+'</button>').join('')+'</div></div></div>'+
+        DRIFT.map((x,i)=>'<button type="button" data-drift="'+i+'">'+x+'</button>').join('')+'</div></div></div>'+
     '<div class="test-block"><h3>4 · Knee: sit on your haunches</h3>'+
       '<p>Hold something, lower into a full squat for 10s. Stop at the first real twinge.</p>'+
-      slider('haunch','Knee pain', prev.haunch??3)+'</div>'+
+      slider('haunch','Knee pain', 3)+'</div>'+
     '<button class="big-btn" id="bench-save" style="margin-top:14px">Save benchmarks</button>'
   );
-  let drift = prev.drift ?? 1;
+  let drift = null; // not saved unless tapped
   document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{
-    const el=document.getElementById('t-'+b.dataset.step); el.value=Math.max(0, Math.min(99, (+el.value||0)+(+b.dataset.d)));
+    // the first tap on an empty count starts from last time's number
+    const el=document.getElementById('t-'+b.dataset.step), v=el.value.trim()==='' ? +el.dataset.start : (+el.value||0);
+    el.value=Math.max(0, Math.min(99, v+(+b.dataset.d)));
   }));
-  ['toeKneel','stepDown','haunch'].forEach(k=>{ const el=document.getElementById('t-'+k); el.addEventListener('input', ()=>{ document.getElementById('tv-'+k).textContent=el.value; }); });
+  ['toeKneel','stepDown','haunch'].forEach(k=>{
+    const el=document.getElementById('t-'+k);
+    const mark=()=>{ el.dataset.touched='1'; el.closest('.ck-row').classList.remove('unrated'); document.getElementById('tv-'+k).textContent=el.value; };
+    ['input','change','pointerup'].forEach(ev=>el.addEventListener(ev, mark));
+  });
   document.querySelectorAll('[data-drift]').forEach(b=>b.addEventListener('click', ()=>{
     document.querySelectorAll('[data-drift]').forEach(x=>x.className=''); b.className='sel-keep'; drift=+b.dataset.drift;
   }));
@@ -1605,13 +1763,29 @@ function openBench(){
     metro=setInterval(()=>{ up=!up; beep(up?880:560,.05); },1000);
     m.classList.add('on'); m.textContent='■ Stop metronome';
   });
+  let benchSaved=false;
   document.getElementById('bench-save').addEventListener('click', ()=>{
-    const e={d:todayISO()};
-    ['calfL','calfR'].forEach(k=>{ e[k]=Math.max(0, Math.round(+document.getElementById('t-'+k).value||0)); });
-    ['toeKneel','stepDown','haunch'].forEach(k=>{ e[k]=+document.getElementById('t-'+k).value; });
-    e.drift=drift;
-    tests = tests.filter(x=>x.d!==e.d); tests.push(e); tests.sort((a,b)=>a.d<b.d?-1:1);
+    if(benchSaved) return;
+    const metBefore=roadCheckpoints().filter(c=>c.met).map(c=>c.label);
+    const vals={};
+    ['calfL','calfR'].forEach(k=>{ const el=document.getElementById('t-'+k), v=Math.round(+el.value);
+      if(el.value.trim()!=='' && Number.isFinite(v)) vals[k]=Math.max(0, Math.min(99, v)); });
+    ['toeKneel','stepDown','haunch'].forEach(k=>{ const el=document.getElementById('t-'+k); if(el.dataset.touched) vals[k]=+el.value; });
+    if(drift!==null) vals.drift=drift;
+    if(!Object.keys(vals).length){ toast('Nothing measured yet'); return; }
+    benchSaved=true;
+    // one entry per day: a second save today fills in what's new and keeps the rest
+    const d=todayISO(), e=tests.find(x=>x.d===d);
+    if(e) Object.assign(e, vals);
+    else { tests.push(Object.assign({d}, vals)); tests.sort((a,b)=>a.d<b.d?-1:1); }
     store.set('tests', tests); closeModal(); render();
+    // a road-back checkpoint newly met is a milestone: say so
+    const cps=roadCheckpoints(), fresh=cps.filter(c=>c.met && !metBefore.includes(c.label));
+    if(fresh.length){
+      const all=cps.every(c=>c.met);
+      buzz([30,50,30,50,90]); if(all) burst();
+      toast(all ? 'All 4 checkpoints met. Pogo hops are next' : 'Checkpoint met: '+fresh.map(c=>c.label.toLowerCase()).join(', '));
+    }
   });
 }
 $('#btn-bench').addEventListener('click', openBench);
@@ -1620,33 +1794,38 @@ $('#btn-bench-today').addEventListener('click', openBench);
 /* ---- body check-in + trends ---- */
 function lastPain(){ return painLog.length ? painLog[painLog.length-1] : null; }
 
+// The most recent check-in that actually scored this area (days can be partial).
+function lastScore(k){ for(let i=painLog.length-1;i>=0;i--){ if(typeof painLog[i][k]==='number') return painLog[i]; } return null; }
+// Sliders start "not rated". Only the areas you actually move or tap get logged, so an untouched
+// slider never copies yesterday's number into today.
 function checkinHTML(){
-  const prev = lastPain();
-  return '<h3 style="margin-top:14px">Body check-in</h3>'+
-    '<p style="margin:2px 0 4px">How is each area <em>today</em>? 0 = didn’t notice it, 10 = really bad.</p>'+
+  return '<p class="ck-intro">0 = didn’t notice it, 10 = really bad. Only the ones you move are saved.</p>'+
     AREAS.map(([k,label])=>{
-      const v = prev && typeof prev[k]==='number' ? prev[k] : 2;
-      return '<div class="ck-row"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="ckv-'+k+'">'+v+'</span></div>'+
-        '<input type="range" min="0" max="10" step="1" value="'+v+'" id="ck-'+k+'">'+
-        '<div class="ck-scale"><span>quiet</span><span>bad</span></div></div>';
+      const p = lastScore(k), v = p ? p[k] : 2;
+      return '<div class="ck-row unrated"><div class="ck-head"><span class="cn">'+label+'</span><span class="cv num" id="ckv-'+k+'">not rated</span></div>'+
+        '<input type="range" min="0" max="10" step="1" value="'+v+'" id="ck-'+k+'" aria-label="'+label+', 0 quiet to 10 bad">'+
+        '<div class="ck-scale"><span>quiet</span><span>'+(p ? 'last time '+p[k] : '')+'</span><span>bad</span></div></div>';
     }).join('');
 }
 function wireCheckin(){
   AREAS.forEach(([k])=>{
-    const el=document.getElementById('ck-'+k);
-    if(el) el.addEventListener('input', ()=>{ document.getElementById('ckv-'+k).textContent=el.value; });
+    const el=document.getElementById('ck-'+k); if(!el) return;
+    const mark=()=>{ el.dataset.touched='1'; el.closest('.ck-row').classList.remove('unrated'); document.getElementById('ckv-'+k).textContent=el.value; };
+    // a tap on the thumb counts too (no value change); a scroll that starts on it ends in pointercancel instead
+    ['input','change','pointerup'].forEach(ev=>el.addEventListener(ev, mark));
   });
 }
+// Returns true if anything was rated. Merges into today's entry so a knee-mode score isn't lost.
 function saveCheckin(){
-  const entry={d:todayISO()};
-  let any=false;
-  AREAS.forEach(([k])=>{ const el=document.getElementById('ck-'+k); if(el){ entry[k]=+el.value; any=true; } });
-  if(!any) return;
-  painLog = painLog.filter(p=>p.d!==entry.d); // one entry per day, last write wins
-  painLog.push(entry);
-  painLog.sort((a,b)=>a.d<b.d?-1:1);
+  const d=todayISO(), vals={};
+  AREAS.forEach(([k])=>{ const el=document.getElementById('ck-'+k); if(el && el.dataset.touched) vals[k]=+el.value; });
+  if(!Object.keys(vals).length) return false;
+  const e=painLog.find(p=>p.d===d);
+  if(e) Object.assign(e, vals);
+  else { painLog.push(Object.assign({d}, vals)); painLog.sort((a,b)=>a.d<b.d?-1:1); }
   store.set('pain', painLog);
   checkKneeExit();
+  return true;
 }
 
 function sparkline(points, max, W){ // points: [{d, v}] on a fixed 0–max scale
@@ -1690,15 +1869,20 @@ function renderTrends(){
 }
 
 function openCheckin(){
-  openModal('<h2>Body check-in</h2>'+checkinHTML()+'<button class="big-btn" id="ck-save" style="margin-top:14px">Save</button>');
+  openModal('<h2>Body check-in</h2><p style="margin:0">How is each area <em>today</em>?</p>'+checkinHTML()+'<button class="big-btn" id="ck-save" style="margin-top:14px">Save</button>');
   wireCheckin();
-  document.getElementById('ck-save').addEventListener('click', ()=>{ saveCheckin(); closeModal(); render(); });
+  let saved=false;
+  document.getElementById('ck-save').addEventListener('click', ()=>{
+    if(saved) return;
+    if(!saveCheckin()){ toast('Move a slider to rate it'); return; }
+    saved=true; closeModal(); render(); toast('Saved');
+  });
 }
 $('#btn-checkin').addEventListener('click', openCheckin);
 
 const ytLink = name => 'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' exercise proper form');
 
-function render(){ renderToday(); renderPlan(); renderLibrary(); renderProgress(); renderTrends(); }
+function render(){ renderToday(); renderPlan(); renderLibrary(); renderProgress(); renderTrends(); renderRoad(); }
 
 /* backup: file download/upload, clipboard fallback where downloads are blocked */
 function applyBackup(d){
@@ -1881,9 +2065,52 @@ function setPrimary(kind){
   b.className='p-go'+(map[2]?' '+map[2]:'');
 }
 
+/* ---- tempo pacer: "3s down, 3s up" paced out for slow reps ---- */
+// Reads the tempo from the exercise's own description or cues, e.g. "3s down, 3s up" or "2s up, 1s hold, 3s down".
+function tempoOf(st){
+  const txt=[st.sub].concat(st.cues||[]).filter(Boolean).join(' · ');
+  let m=txt.match(/(\d)s down,?\s*(?:(?:light )?touch,?\s*)?(\d)s up/i);
+  if(m) return [['Down',+m[1]],['Up',+m[2]]];
+  m=txt.match(/(\d)s up,?\s*(?:(\d)s hold,?\s*)?(\d)s down/i);
+  if(m) return [['Up',+m[1]]].concat(m[2]?[['Hold',+m[2]]]:[]).concat([['Down',+m[3]]]);
+  return null;
+}
+let pace=null;
+function stopPace(){ if(pace){ clearInterval(pace.t); pace=null; } }
+function paintPaceIdle(st){
+  const el=$('#p-tempo'); stopPace();
+  const tp = st && st.kind==='work' && st.mode!=='time' ? tempoOf(st) : null;
+  if(!tp){ el.innerHTML=''; return; }
+  const reps=parseInt(repParts(st.reps).v,10)||0;
+  el.innerHTML='<button type="button" class="pace" id="pace-btn" aria-label="Start tempo pacer"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Pace it · '+tp.map(x=>x[1]+'s '+x[0].toLowerCase()).join(', ')+'</button>';
+  $('#pace-btn').onclick=()=>startPace(tp, reps, st);
+}
+function startPace(tp, reps, st){
+  stopPace(); buzz(8);
+  const el=$('#p-tempo'), cyc=tp.reduce((a,x)=>a+x[1],0), t0=performance.now();
+  el.innerHTML='<button type="button" class="pace run" id="pace-btn" aria-label="Stop tempo pacer"><span class="pw"></span><span class="pb"><i></i></span><span class="pr num"></span></button>';
+  const btn=$('#pace-btn'), pw=btn.querySelector('.pw'), bar=btn.querySelector('.pb i'), pr=btn.querySelector('.pr');
+  btn.onclick=()=>paintPaceIdle(st);
+  let lastKey='';
+  const tick=()=>{
+    const t=(performance.now()-t0)/1000, rep=Math.floor(t/cyc);
+    if(reps && rep>=reps){
+      stopPace(); btn.className='pace fin'; btn.innerHTML='✓ '+reps+' paced. Tap Done';
+      pbeep(1040,.18); buzz([20,40,20]); btn.onclick=()=>paintPaceIdle(st); return;
+    }
+    let r=t-rep*cyc, i=0; while(i<tp.length-1 && r>=tp[i][1]){ r-=tp[i][1]; i++; }
+    const [name,len]=tp[i], key=rep+':'+i;
+    if(key!==lastKey){ lastKey=key; pw.textContent=name; btn.className='pace run '+(name==='Down'?'dn':name==='Up'?'upp':''); pbeep(name==='Down'?520:name==='Up'?780:660,.07); }
+    bar.style.width=Math.min(100,r/len*100).toFixed(1)+'%';
+    pr.textContent=(rep+1)+(reps?' / '+reps:'');
+  };
+  pace={t:setInterval(tick,50)}; tick();
+}
+
 function showStep(o){
   o=o||{};
   stopClock();
+  paintPaceIdle(steps[stepIx] && steps[stepIx].kind==='work' && steps[stepIx].mode!=='time' ? steps[stepIx] : null);
   const st=steps[stepIx];
   if(!st){ finishSession(false); return; }
   const P=$('#player');
@@ -2037,6 +2264,7 @@ $('#p-clock').addEventListener('click', ()=>{ if(phase==='run'||phase==='rest'){
 $('#p-skip').addEventListener('click', ()=>{ buzz(8); stepIx++; while(steps[stepIx] && steps[stepIx].kind==='rest') stepIx++; showStep({dir:'f'}); });
 $('#p-prev').addEventListener('click', ()=>{ if(stepIx===0) return; buzz(8); stepIx=Math.max(0,stepIx-1); while(stepIx>0 && steps[stepIx].kind==='rest') stepIx--; showStep({dir:'b'}); });
 $('#p-quit').addEventListener('click', ()=>{
+  if(pace) paintPaceIdle(steps[stepIx]); // reps have no pause, so stop the pacer's beeps under this sheet
   const wasPaused=paused; if(!paused) setPaused(true);
   const works=steps.filter(x=>x.kind==='work').length, done=steps.slice(0,stepIx).filter(x=>x.kind==='work').length;
   openModal('<h2>End this session?</h2><p>You’re '+done+' of '+works+' sets in. Stopping early is fine, especially if something flared up. Logging it still counts toward your week.</p>'+
@@ -2050,7 +2278,7 @@ $('#p-quit').addEventListener('click', ()=>{
 });
 
 function closePlayer(){
-  stopClock(); clearInterval(cueTimer); clearInterval(elapsedTimer);
+  stopClock(); stopPace(); clearInterval(cueTimer); clearInterval(elapsedTimer);
   try{ speechSynthesis.cancel(); }catch(e){}
   if(figStage) figStage.pause();
   $('#player').classList.remove('on','is-rest','is-paused','is-ready');
@@ -2074,28 +2302,36 @@ function burst(){
 
 function finishSession(early){
   const mins=Math.max(1,Math.round((Date.now()-sessionStart)/60000));
+  const rehabBefore=rehabCount(0);
   logSession(sessionId, SESSIONS[sessionId].title, mins);
+  const fullWeek = rehabBefore<3 && rehabCount(0)===3; // this session completed Mon/Wed/Fri's three rehab days
   pbeep(660,.12); pbeep(880,.12,.15); pbeep(1100,.2,.3); buzz([80,60,80]);
   if(!early) say('Session complete. Nice work.');
   closePlayer();
   burst();
-  let h='<div class="fin-hero"><svg class="fin-check" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M27 45l11 11 23-24"/></svg>'+
-    '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p></div>'+
+  let h='<div class="fin-hero slim"><svg class="fin-check" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M27 45l11 11 23-24"/></svg>'+
+    '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p>'+
+    (fullWeek?'<p class="fin-win">All three rehab days done this week</p>':'')+'</div>'+
     '<div class="fin-stats"><div><b class="num">'+mins+'</b><span>minutes</span></div><div><b class="num">'+setsDone+'</b><span>sets</span></div><div><b class="num">'+weekCount(0)+'</b><span>this week</span></div></div>';
   if(usedSlots.length){
-    h+='<p>How did the ladder work feel? "Easy" (top of the range, 2–3 reps spare, pain in the green) moves you up a rung for next time.</p>';
+    h+='<h3 class="fin-q">How did each one feel?</h3><p class="fin-sub">“Easy” (top of the range, 2–3 reps spare, pain in the green) moves you up a rung.</p>';
     usedSlots.forEach(id=>{
       const L=LADDERS[id], cur=lvl(id);
-      h+='<div class="fb-row" data-slot="'+id+'"><div class="fn">'+esc(curDef(id).n)+'<span>'+esc(L.name)+' · rung '+(cur+1)+' of '+L.levels.length+'</span></div>'+
+      const base=esc(L.name)+' · rung '+(cur+1)+' of '+L.levels.length;
+      const nxt = id==='knee' ? 'Easy: up after settled mornings'
+        : (id==='toe' && cur+1>=TOE_SPRING && lvl('knee')<KNEE_SPRING) ? 'Easy: pogo hops wait for the knee'
+        : cur<L.levels.length-1 ? 'Next time: '+rungDef(id,cur+1).n : 'Top rung. Nice';
+      const prv = cur>0 ? 'Next time: '+rungDef(id,cur-1).n : 'Already the first rung';
+      h+='<div class="fb-row" data-slot="'+id+'" data-base="'+base+'" data-up="'+esc(nxt)+'" data-down="'+esc(prv)+'"><div class="fn">'+esc(curDef(id).n)+'<span class="fb-sub">'+base+'</span></div>'+
          '<div class="fb-btns"><button data-fb="down">Hard</button><button data-fb="keep" class="sel-keep">Right</button><button data-fb="up">Easy</button></div></div>';
     });
     if(usedSlots.includes('knee'))
-      h+='<p class="km-note">The knee waits for tomorrow morning: Today will ask how it feels. "Easy" plus '+passesNeeded(lvl('knee'))+' settled mornings in a row moves it up. Still sore drops it a rung.</p>';
+      h+='<p class="km-note fin-sub">Knee: Today asks tomorrow morning how it feels. “Easy” plus '+passesNeeded(lvl('knee'))+' settled mornings moves it up.</p>';
   } else {
     h+='<p>Nice work. Consistency is the whole game.</p>';
   }
-  h+=checkinHTML();
-  h+='<button class="big-btn" id="fb-close" style="margin-top:16px">Save & close</button>';
+  h+='<details class="ck-opt"><summary><span>How does your body feel?<em>optional</em></span><span class="chev">›</span></summary>'+checkinHTML()+'</details>';
+  h+='<div class="fin-foot"><button class="big-btn" id="fb-close">Save & close</button></div>';
   openModal(h);
   wireCheckin();
   document.querySelectorAll('.fb-btns button').forEach(b=>{
@@ -2103,23 +2339,28 @@ function finishSession(early){
       const row=b.closest('.fb-row'); row.querySelectorAll('button').forEach(x=>x.className='');
       b.className = b.dataset.fb==='up'?'sel-up':b.dataset.fb==='down'?'sel-down':'sel-keep';
       row.dataset.choice=b.dataset.fb; buzz(8);
+      const sub=row.querySelector('.fb-sub'); sub.textContent = b.dataset.fb==='up' ? row.dataset.up : b.dataset.fb==='down' ? row.dataset.down : row.dataset.base;
+      sub.classList.toggle('up', b.dataset.fb==='up'); sub.classList.toggle('down', b.dataset.fb==='down');
     });
   });
   $('#fb-close').addEventListener('click', ()=>{
-    let held='';
+    let held='', ups=[];
     document.querySelectorAll('.fb-row[data-slot]').forEach(row=>{
       const id=row.dataset.slot, c=row.dataset.choice;
       if(id==='knee'){ kneeSessionDone(c); return; }
       if(c==='up'){
         // springy toe rungs also load the knee tendon, so they wait for the knee ladder
         if(id==='toe' && lvl('toe')+1>=TOE_SPRING && lvl('knee')<KNEE_SPRING){ held='Pogo hops wait until the knee ladder reaches '+LADDERS.knee.levels[KNEE_SPRING].n+'.'; return; }
-        levels[id]=Math.min(LADDERS[id].levels.length-1, lvl(id)+1);
+        const was=lvl(id);
+        levels[id]=Math.min(LADDERS[id].levels.length-1, was+1);
+        if(lvl(id)>was) ups.push(curDef(id).n);
       }
       if(c==='down') levels[id]=Math.max(0, lvl(id)-1);
     });
     store.set('levels',levels); saveCheckin(); closeModal(); render();
     if(held) toast(held);
-  });
+    else if(ups.length){ buzz([20,40,30]); toast('Up a rung next time: '+ups.join(', ')); }
+  }, {once:true}); // the sheet stays tappable while it slides away: a double tap must not move a ladder twice
 }
 
 /* ---- exercise demo sheet (Library, Today preview) ---- */
