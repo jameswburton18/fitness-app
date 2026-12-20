@@ -85,3 +85,7 @@ A second app for Mum's knees, built on the same engine. It lives at `/mum/` on t
 - Shares `figure.js` and `moves.js` with Sturdy; a few new exercise names reuse existing animations (aliases at the top of `mum/index.html`).
 - Data is stored under `stepwise.*` in `localStorage` and each app's service worker only clears its own caches, so both can sit on one phone.
 - Smoke test: `python3 dev/mumtest.py OUTDIR`.
+
+## Visual eval
+
+`python3 dev/visualeval.py --out /tmp/eval` screenshots the key screens of the live branch and your working tree at phone size, runs 18 checks from the delightful-ui skill (does closing a sheet keep your input, can you undo, does Back stay in the app, tap targets, labels split mid-word, motion, reduced motion, layout shift, script errors), and writes a before/after page to `/tmp/eval/index.html`. Use `--base` and `--head` to compare any two git refs. Needs Python Playwright at the same version as the installed browser.

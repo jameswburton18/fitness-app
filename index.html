@@ -508,6 +508,10 @@ nav button.on svg{transform:translateY(-1px)}
 .today-hero .meta{margin-bottom:10px}
 details.preview{border-top:1px solid var(--line); margin-top:14px; padding:10px 0 0}
 details.preview summary{font-size:.85rem; color:var(--ink2); font-weight:600}
+/* bigger hit areas, same look (Fitts's law: at least 24 px, ideally 44) */
+details.preview summary{min-height:36px}
+.pv-item .pvn,.p-video{position:relative}
+.pv-item .pvn::after,.p-video::after{content:''; position:absolute; inset:-6px -4px}
 .pv-group{margin-top:10px}
 .pv-group .ph{font-size:.7rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin-bottom:4px}
 .pv-item{display:flex; justify-content:space-between; gap:10px; font-size:.86rem; padding:3px 0}
