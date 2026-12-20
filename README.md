@@ -31,6 +31,8 @@ Version 3 (Oct 2026) rebuilds the knee work around the right patellar tendon (pr
 - **Knee level-ups** open a short celebration: the new move's demo, its dose, and a stage track showing the new rung (haptic, a chime if sound is on, confetti unless reduced motion is set). Dropping a rung stays a calm note.
 - **Road back to football** (Today, and in full on Plan): the step-1 checkpoints from the plan, live from your latest benchmarks and knee ladder: 25 single-leg calf raises each side, toe kneel ≤2/10, step-downs ≤2/10, knee ladder at the single-leg decline squat. It shows "X of 4 checkpoints met", each with its number, or "not measured yet".
 
+- **Sheets and undo** (Dec 2026): sheets slide up from the bottom and can be dragged down by the handle. Closing the finish sheet any way (button, backdrop, drag, Back) saves it, so tomorrow's knee check is never skipped. Rung changes and "Mark rest day taken" show an Undo toast. Android Back closes the open sheet, and in a session it asks before ending instead of leaving the app. Esc does the same on a keyboard.
+
 - **Knee mode** for flare-ups (e.g. patellar-tendon pain just below the kneecap). Turn it on from Today (it's offered when the knee is logged at 3+/10) or the Library. It swaps the knee rung and squat-type drills for shallow isometric wall sits (5 × 45s), swaps quick step-ups for marching, pauses knee levelling, and adds a morning half-squat check. Three knee scores of ≤2 in a row end it automatically and restart the knee ladder one rung below where it was.
 
 Existing data migrates automatically. Moving to v3 restarts the knee ladder at stage 1 and caps the toe ladder below pogo hops until the knee is ready.
@@ -83,3 +85,7 @@ A second app for Mum's knees, built on the same engine. It lives at `/mum/` on t
 - Shares `figure.js` and `moves.js` with Sturdy; a few new exercise names reuse existing animations (aliases at the top of `mum/index.html`).
 - Data is stored under `stepwise.*` in `localStorage` and each app's service worker only clears its own caches, so both can sit on one phone.
 - Smoke test: `python3 dev/mumtest.py OUTDIR`.
+
+## Visual eval
+
+`python3 dev/visualeval.py --out /tmp/eval` screenshots the key screens of the live branch and your working tree at phone size, runs 18 checks from the delightful-ui skill (does closing a sheet keep your input, can you undo, does Back stay in the app, tap targets, labels split mid-word, motion, reduced motion, layout shift, script errors), and writes a before/after page to `/tmp/eval/index.html`. Use `--base` and `--head` to compare any two git refs. Needs Python Playwright at the same version as the installed browser.
