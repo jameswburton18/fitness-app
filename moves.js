@@ -735,6 +735,9 @@ function pushup(o){
   };
 }
 
+// hands on a wall just below shoulder height
+M['Wall push-up plus'] = pushup({up:14, dn:26, q:22, hy:124, hz:76,
+  props:[{box:[-55,55,0,190,84,90], k:'wall', noFit:true}], seq:[['up',1.2],['down',2],['up',1.2]]});
 // hands on a counter (~90cm)
 M['Incline push-up'] = pushup({up:37, dn:51, q:50, hy:93, hz:116,
   props:[{box:[-55,55,0,90,112,172]}], seq:[['up',1],['down',2],['up',1.2]]});
@@ -1296,3 +1299,25 @@ M['Loaded single-leg decline squat']=Object.assign(C(M['Single-leg decline squat
 window.MOVES['Calf raises, ball between heels'] = window.MOVES['Slow calf raises'];
 ['Single-leg balance, eyes open','Single-leg balance, eyes closed','Single-leg balance on a cushion, eyes closed']
   .forEach(n => { window.MOVES[n] = window.MOVES['Single-leg balance, eyes busy']; });
+
+// Back, Hips & Shoulder session
+(function(M, P){
+  const C=o=>JSON.parse(JSON.stringify(o));
+  const press=(props, rot, chest)=>({
+    cam:{yaw:35, pitch:12}, props, hl:['rUpper'],
+    base:Object.assign(P.stand(), {rA:{s:[0,4,0], e:90}}),
+    poses:{ ease:{}, press:{rA:{s:[0,4,rot], e:90}, ch:chest} },
+    seq:[['ease',1],['press',1],['press',3],['ease',1]],
+  });
+  M['Shoulder press-out'] = press([{box:[-35,-29,0,190,-25,50], k:'wall', noFit:true}], 6, [0,0,-2]);
+  M['Shoulder press-in']  = press([{box:[-13,-7,0,190,20,34], k:'wall', noFit:true}], -6, [0,0,2]);
+  M['Shoulder press-in'].cam = {yaw:70, pitch:10};
+  const side=C(M['Clamshell'].base);
+  side.lA={s:[0,-4,-50], e:90};
+  M['Side-lying rotation'] = { cam:{yaw:15, pitch:25}, hl:['lUpper'], base:side,
+    poses:{ down:{}, up:{lA:{s:[0,-4,50], e:90}} }, seq:[['down',0.6],['up',1.5],['up',0.5],['down',3]] };
+  const bug=C(M['Dead bug']);
+  bug.base.lA=P.hookLying().lA; bug.base.rA=P.hookLying().rA;
+  bug.poses={ start:{}, a:{lL:{h:[48,0,0], k:90, a:0}}, b:{rL:{h:[48,0,0], k:90, a:0}} };
+  M['Dead bug, legs only'] = bug;
+})(window.MOVES, window.POSE);

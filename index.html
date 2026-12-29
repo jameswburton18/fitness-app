@@ -932,6 +932,15 @@ const LADDERS = {
       {n:'Single-leg balance on a cushion, eyes closed', mode:'time', secs:30, sets:3, perSide:true, d:'Stand on one leg on a folded towel or sofa cushion, eyes closed', cues:['Next to a wall for safety','Soft knee, quiet hips','Outer foot ≤3/10']},
     ]
   },
+  shoulder: {
+    name:'Shoulder control ladder', area:'Rotator cuff',
+    why:'The small muscles round the shoulder keep the ball centred in the socket when you reach. Build their strength below shoulder height first, then take it overhead. Expect weeks, not days: about 12 is typical.',
+    levels:[
+      {n:'Shoulder press-out', mode:'reps', reps:'5 × 10s / side', est:125, sets:2, d:'Stand side-on to a wall, elbow tucked in and bent 90°. Press the back of your wrist outward into the wall and hold 10s', cues:['About half effort: firm, not a shove','Elbow stays by your ribs','Shoulder ≤3/10, no clunk']},
+      {n:'Side-lying rotation', mode:'reps', reps:'10 / side', sets:2, d:'Lie on one side, top elbow resting on your ribs and bent 90°. Lift the hand toward the ceiling, lower for 3s. Hold a tin or small water bottle once it’s easy', cues:['Elbow stays on your ribs','Stop before the shoulder rolls back','Shoulder ≤3/10, no clunk']},
+      {n:'Wall push-up plus', mode:'reps', reps:'10', sets:2, d:'Hands on a wall just below shoulder height. Slow push-up, then push a little further so your shoulder blades spread', cues:['Elbows ~45° from ribs','The extra push at the end is the point','Shoulder ≤3/10, no clunk']},
+    ]
+  },
   sideplank: {
     name:'Side plank ladder', area:'Core (McGill Big 3)',
     why:'The best-evidenced way to train the side of the trunk without squeezing the discs.',
@@ -955,6 +964,9 @@ const DRILLS = {
   balance:     {n:'Single-leg balance, eyes busy', mode:'time', secs:30, perSide:true, d:'Stand on one leg, turn your head slowly side to side', cues:['Barefoot','Quiet grip through the big toe','Eyes closed for 10s once it’s easy'], area:'Toe rehab'},
   evert:       {n:'Banded eversion', mode:'reps', reps:'15 / side', sets:3, d:'Sit, leg straight, band looped round the outside of the forefoot and anchored (other foot or a table leg). Turn the sole outward against the band. 3s out, 3s back. No band yet: press the outside of one foot against the other foot instead', cues:['Move only at the ankle, the knee stays pointing up','Slow both ways, especially the return','Outer foot ≤3/10'], area:'Outer foot'},
   ballraise:   {n:'Calf raises, ball between heels', mode:'reps', reps:'12', sets:3, d:'Both feet, a tennis ball squeezed between the heels. 2s up, 1s hold, 3s down', cues:['Keep squeezing the ball all the way up and down','Stops the ankles rolling out, so the outer-foot tendons work','Hold a wall for balance'], area:'Outer foot'},
+  pressin:     {n:'Shoulder press-in', mode:'reps', reps:'5 × 10s / side', est:125, sets:1, d:'Stand in a doorway, elbow tucked in and bent 90°. Press your palm inward against the door frame and hold 10s', cues:['About half effort: firm, not a shove','Elbow stays by your ribs','Shoulder ≤3/10, no clunk'], area:'Shoulder'},
+  clam:        {n:'Clamshell', mode:'reps', reps:'12 / side', sets:2, d:'On your side, knees bent, heels together. Open the top knee like a clam. If lying on the sore shoulder bothers it, do that side on your back: knees bent, press the knee out into your hand', cues:['Hips stacked, don’t roll back','2s up, 2s down'], area:'Side of hip'},
+  legbug:      {n:'Dead bug, legs only', mode:'reps', reps:'8 / side', sets:2, d:'On your back, arms resting by your sides, knees at 90°. Lower one heel slowly to the floor and bring it back', cues:['Low back stays still, gently pressed down','Exhale as the leg lowers','Tap lightly, or stop short of the floor'], area:'Core'},
   wallsit:     {n:'Wall sit', mode:'time', secs:45, sets:3, d:'Back flat on the wall. Slide down only as far as stays ≤3/10. Halfway to parallel is plenty for now', cues:['Push the floor away through the whole foot','Breathe, don’t hold it','Knees over the middle toes'], area:'Knee rehab'},
   isowall:     {n:'Tendon wall sit', mode:'time', secs:45, sets:5, d:'Back on the wall, knees bent only to about 45–60° (well short of a chair). Hold it firmly. Steady holds like this calm a grumpy knee tendon', cues:['Hard enough to feel the thighs working, knee ≤3/10','If it bites, slide up a little','Knees over the middle toes'], area:'Knee mode'},
   kneeext:     {n:'Seated knee extension', mode:'reps', reps:'12 / side', sets:3, needs:'ankle', d:'Ankle weight on, sit tall. Straighten the knee from 90° to about halfway (45°), 2s up, 3s down', cues:['Stop short of fully straight for now. That’s the range easiest on the kneecap','Slow lowering','Add weight when 3×12 is easy'], area:'Knee rehab'},
@@ -990,6 +1002,17 @@ const CIRCUIT = [
   {slot:'pull', sets:1, rest:15}, {drill:'bridgemarch', rest:15}, {drill:'beartaps', rest:60},
 ];
 const SESSIONS = {
+  // Stand-in while the outer foot is being checked and the shoulder settles: no calf raises, balance,
+  // hops, push-ups or overhead reaching. Not in WEEK, so it's opened from "Something else instead".
+  mend: { title:'Back, Hips & Shoulder', short:'Mend',
+    desc:'For while the foot is being checked. No calf raises, hopping, push-ups or overhead reaching. Skip anything that hurts the foot.',
+    focus:['Back','Hips','Knee','Shoulder control'],
+    blocks:[
+      {h:'Warm-up'}, {drill:'catcow'}, {drill:'bridgewarm', sets:2, rest:20},
+      {h:'Back'}, {drill:'curlup', rest:30}, {drill:'legbug', rest:30},
+      {h:'Hips & knee'}, {drill:'clam', rest:20}, {drill:'wallsit', sets:2, rest:30},
+      {h:'Shoulder'}, {slot:'shoulder', rest:20}, {drill:'pressin'},
+    ]},
   lowerA: { title:'Rehab A: Knee & Hip', short:'Knee', rehab:true,
     desc:'Wall sits, the knee and side-of-hip ladders, then calf, big-toe and outer-foot work.',
     focus:['Knee','Side of hip','Calf','Big toe','Outer foot'],
@@ -1099,7 +1122,7 @@ const REHAB_TIPS = [
   'Knee tendons adapt slowly and react a day later. That’s why the morning check, not how the session felt, decides when the knee ladder moves.',
   'Mon, Wed and Fri are the rehab days. If the week gets squeezed, protect those three.',
   'Balance work is toe rehab in disguise: barefoot single-leg stands while brushing your teeth.',
-  'Outer foot: the ache after long walks is the tendons that steady the ankle. Up to 3/10 on a walk is fine if it’s settled by the next morning.',
+  'Outer foot: until it’s been checked, leave out calf raises, balance work and hopping, and keep walks short. Back, Hips & Shoulder is the session to use.',
   'Stairs are fine. If the knee is grumpy one day, take them one at a time with a hand on the rail.',
 ];
 
@@ -1112,7 +1135,7 @@ const store = {
 };
 let levels  = store.get('levels', {});   // slotId → rung index
 let history = store.get('history', []);  // [{d:'2026-08-21', id, title, mins}]
-let painLog = store.get('pain', []);     // [{d, toe, knee, back, ham}], one per day
+let painLog = store.get('pain', []);     // [{d, toe, knee, back, ham, foot, shoulder}], one per day
 let kit     = store.get('kit', {});      // {band:true, ...}
 let tests   = store.get('tests', []);    // [{d, calfL, calfR, toeKneel, stepDown, drift, haunch}]
 let blockStart = store.get('blockStart', null);
@@ -1120,7 +1143,7 @@ let kneeMode = store.get('kneeMode', null);  // {since, rung} while the knee is 
 // Knee ladder only moves on settled next mornings. pending = the last knee session awaiting its morning check.
 let kneeGate = store.get('kneeGate', null) || {passes:0, pending:null, result:null};
 const saveGate = () => store.set('kneeGate', kneeGate);
-const AREAS = [ ['toe','Big toe'], ['knee','Knees'], ['back','Lower back'], ['ham','Hamstring'] ];
+const AREAS = [ ['toe','Big toe'], ['knee','Knees'], ['back','Lower back'], ['ham','Hamstring'], ['foot','Outer foot'], ['shoulder','Shoulder'] ];
 
 // Ask the browser not to evict our data under storage pressure.
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
@@ -1673,7 +1696,7 @@ function ladderHTML(id){
   return h;
 }
 
-const LADDER_ORDER = ['knee','hip','toe','calf','outer','glute','ham','hinge','push','pull','sideplank'];
+const LADDER_ORDER = ['knee','hip','toe','calf','outer','glute','ham','hinge','push','pull','shoulder','sideplank'];
 function renderLibrary(){
   const open = [...document.querySelectorAll('#lib-ladders details')].map(d=>d.open);
   $('#lib-ladders').innerHTML = LADDER_ORDER.map(ladderHTML).join('');
