@@ -1,4 +1,4 @@
-const CACHE = 'sturdy-v9';
+const CACHE = 'sturdy-v10';
 // Stepwise (mum/) shares this origin, so only clear our own caches.
 const ASSETS = ['./', './index.html', './figure.js', './moves.js', './manifest.webmanifest', './icon.svg'];
 

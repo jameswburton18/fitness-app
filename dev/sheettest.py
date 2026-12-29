@@ -1,4 +1,4 @@
-"""Sheets, undo, Back and the road-back card at Pixel 8 size. usage: python3 dev/sheettest.py APPDIR OUTDIR [--func]
+"""Sheets, undo, Back and the road-back card at Pixel 8 size. usage: python3 dev/sheettest.py APPDIR OUTDIR [--func]"""
 import sys, pathlib, json
 from playwright.sync_api import sync_playwright
 app=pathlib.Path(sys.argv[1]); out=pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
