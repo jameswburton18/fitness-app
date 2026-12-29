@@ -468,6 +468,7 @@ details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3);
 .fa-kb{fill:#5b6b62; stroke:var(--stage, var(--bg2)); stroke-width:1.5} .fa-kbh{fill:none; stroke:#5b6b62; stroke-width:2.6; stroke-linecap:round}
 .fa-cuff{fill:var(--rest); stroke:var(--stage, var(--bg2)); stroke-width:1}
 .fa-band{fill:var(--rest); opacity:.95}
+.fa-can{fill:var(--rest); stroke:var(--stage, var(--bg2)); stroke-width:1.5}
 .fa-stick{fill:#b58a57; stroke:var(--stage, var(--bg2)); stroke-width:1}
 .fa-towel{fill:var(--rest)}
 
@@ -938,7 +939,12 @@ const LADDERS = {
     levels:[
       {n:'Shoulder press-out', mode:'reps', reps:'5 × 10s / side', est:125, sets:2, d:'Stand side-on to a wall, elbow tucked in and bent 90°. Press the back of your wrist outward into the wall and hold 10s', cues:['About half effort: firm, not a shove','Elbow stays by your ribs','Shoulder ≤3/10, no clunk']},
       {n:'Side-lying rotation', mode:'reps', reps:'10 / side', sets:2, d:'Lie on one side, top elbow resting on your ribs and bent 90°. Lift the hand toward the ceiling, lower for 3s. Hold a tin or small water bottle once it’s easy', cues:['Elbow stays on your ribs','Stop before the shoulder rolls back','Shoulder ≤3/10, no clunk']},
-      {n:'Wall push-up plus', mode:'reps', reps:'10', sets:2, d:'Hands on a wall just below shoulder height. Slow push-up, then push a little further so your shoulder blades spread', cues:['Elbows ~45° from ribs','The extra push at the end is the point','Shoulder ≤3/10, no clunk']},
+      {n:'Wall push-up plus', mode:'reps', reps:'10', sets:2, d:'Hands on a wall just below shoulder height, heels down. Slow push-up, then push a little further so your shoulder blades spread', cues:['Elbows ~45° from ribs','The extra push at the end is the point','Shoulder ≤3/10, no clunk']},
+      {n:'Incline push-up', mode:'reps', reps:'10', sets:2, d:'Hands on a kitchen counter, 3s down. This one loads the front of the foot, so stay on the wall version until the foot has been checked', cues:['Body one straight line','Elbows ~45° from ribs, not flared','Shoulder ≤3/10, no clunk']},
+      {n:'Wall slide with lift-off', mode:'reps', reps:'10', sets:2, d:'Face a wall, forearms on it. Slide up until your arms are overhead, lift your hands off the wall for 1s, then slide down slowly', cues:['The first overhead rung, so go only as high as stays comfortable','Ribs down, don’t arch your back','Shoulder ≤3/10, no clunk']},
+      {n:'High rotation', mode:'reps', reps:'10 / side', sets:2, d:'Elbow out to the side at shoulder height, bent 90°. Rotate the hand from pointing forward to pointing up, then lower for 3s. Add a tin or small bottle once it’s easy', cues:['Elbow stays at shoulder height','Stop before the hand goes behind you','Shoulder ≤3/10, no clunk']},
+      {n:'Overhead press', mode:'reps', reps:'8 / side', sets:2, d:'Press a filled bottle, then a loaded bag or kettlebell, from shoulder to overhead. 1s pause at the top, 3s down', cues:['Start lighter than you think','Ribs down, don’t lean back','Shoulder ≤3/10, no clunk']},
+      {n:'Overhead swings', mode:'reps', reps:'10 / side', sets:2, d:'Feet still, no racket: slow overhead padel swings. Build to half speed, then full speed, then add the racket', cues:['Smooth before fast','Reach up, not behind you','Shoulder ≤3/10, no clunk']},
     ]
   },
   sideplank: {
@@ -1002,10 +1008,10 @@ const CIRCUIT = [
   {slot:'pull', sets:1, rest:15}, {drill:'bridgemarch', rest:15}, {drill:'beartaps', rest:60},
 ];
 const SESSIONS = {
-  // Stand-in while the outer foot is being checked and the shoulder settles: no calf raises, balance,
-  // hops, push-ups or overhead reaching. Not in WEEK, so it's opened from "Something else instead".
+  // Stand-in while the outer foot is being checked and the shoulder settles: no calf raises, balance
+  // or hops. The shoulder move follows its ladder rung. Not in WEEK, so it's opened from "Something else instead".
   mend: { title:'Back, Hips & Shoulder', short:'Mend',
-    desc:'For while the foot is being checked. No calf raises, hopping, push-ups or overhead reaching. Skip anything that hurts the foot.',
+    desc:'For while the foot is being checked. No calf raises, balance work or hopping. The shoulder move is the rung you pick in the Library. Skip anything that hurts the foot.',
     focus:['Back','Hips','Knee','Shoulder control'],
     blocks:[
       {h:'Warm-up'}, {drill:'catcow'}, {drill:'bridgewarm', sets:2, rest:20},

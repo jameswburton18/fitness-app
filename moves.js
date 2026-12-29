@@ -1314,8 +1314,27 @@ window.MOVES['Calf raises, ball between heels'] = window.MOVES['Slow calf raises
   M['Shoulder press-in'].cam = {yaw:70, pitch:10};
   const side=C(M['Clamshell'].base);
   side.lA={s:[0,-4,-50], e:90};
-  M['Side-lying rotation'] = { cam:{yaw:15, pitch:25}, hl:['lUpper'], base:side,
+  M['Side-lying rotation'] = { cam:{yaw:15, pitch:25}, hl:['lUpper'], att:[{kind:'can', at:'lHand', chain:'lArm'}], base:side,
     poses:{ down:{}, up:{lA:{s:[0,-4,50], e:90}} }, seq:[['down',0.6],['up',1.5],['up',0.5],['down',3]] };
+  // Upper rungs of the shoulder ladder
+  const wall=(y,z)=>({lA:{ik:[21,y,z], pole:[0.6,-1,-0.2], hd:[0,1,0]}, rA:{ik:[-21,y,z], pole:[-0.6,-1,-0.2], hd:[0,1,0]}});
+  M['Wall slide with lift-off'] = { cam:{yaw:62, pitch:8}, hl:['shoulders','rUpper','lUpper'],
+    props:[{box:[-50,50,0,215,33,38], k:'wall', noFit:true}],
+    base:Object.assign(P.stand(), wall(140,29)),
+    poses:{ low:{}, high:wall(188,29), off:Object.assign(wall(187,21), {ch:[-3,0,0]}) },
+    seq:[['low',0.6],['high',2],['off',0.6],['off',1],['high',0.5],['low',2]] };
+  M['High rotation'] = { cam:{yaw:48, pitch:10}, hl:['rUpper','shoulders'], att:[{kind:'can', at:'rHand', chain:'rArm'}],
+    base:Object.assign(P.stand(), {rA:{s:[0,88,0], e:90}}),
+    poses:{ low:{rA:{s:[0,88,-25], e:90}}, high:{rA:{s:[0,88,80], e:90}} },
+    seq:[['low',0.6],['high',2],['high',0.5],['low',3]] };
+  M['Overhead press'] = { cam:{yaw:48, pitch:8}, hl:['rUpper','shoulders'], att:[{kind:'can', at:'rHand', chain:'rArm'}],
+    base:Object.assign(P.stand(), {rA:{s:[35,12,0], e:138}}),
+    poses:{ rack:{}, top:{rA:{s:[170,8,0], e:6}} },
+    seq:[['rack',0.6],['top',1.6],['top',1],['rack',3]] };
+  M['Overhead swings'] = { cam:{yaw:62, pitch:8}, hl:['rUpper','shoulders'],
+    base:Object.assign(P.stand(), {rA:{s:[125,40,0], e:105}}),
+    poses:{ cock:{ch:[-6,0,-14]}, hit:{rA:{s:[165,8,0], e:8}, ch:[0,0,4]}, through:{rA:{s:[50,-8,0], e:18}, ch:[8,0,16]} },
+    seq:[['cock',1.4],['cock',0.4],['hit',0.5],['through',0.6],['through',0.5]] };
   const bug=C(M['Dead bug']);
   bug.base.lA=P.hookLying().lA; bug.base.rA=P.hookLying().rA;
   bug.poses={ start:{}, a:{lL:{h:[48,0,0], k:90, a:0}}, b:{rL:{h:[48,0,0], k:90, a:0}} };
