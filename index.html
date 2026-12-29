@@ -432,6 +432,7 @@ details.ck-opt summary em{font-style:normal; font-weight:500; color:var(--ink3);
 #modal h2{font-size:1.3rem; font-weight:800; margin-bottom:6px}
 #modal p{color:var(--ink2); font-size:.92rem}
 .fb-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+#sh-pick{width:100%; min-height:48px; margin:8px 0 4px; padding:0 12px; font:600 1rem 'Instrument Sans',system-ui,sans-serif; color:var(--ink); background:var(--bg3); border:1px solid var(--line); border-radius:12px}
 .fb-row:last-of-type{border-bottom:none}
 .fb-row .fn{font-weight:600; font-size:.9rem; flex:1}
 .fb-row .fn span{display:block; font-weight:500; font-size:.78rem; color:var(--ink3)}
@@ -1011,14 +1012,17 @@ const SESSIONS = {
   // Stand-in while the outer foot is being checked and the shoulder settles: no calf raises, balance
   // or hops. The shoulder move follows its ladder rung. Not in WEEK, so it's opened from "Something else instead".
   mend: { title:'Back, Hips & Shoulder', short:'Mend',
-    desc:'For while the foot is being checked. No calf raises, balance work or hopping. The shoulder move is the rung you pick in the Library. Skip anything that hurts the foot.',
+    desc:'For while the foot is being checked. No calf raises, balance work or hopping. The first time, it ends with a shoulder test to find your step. Skip anything that hurts the foot.',
     focus:['Back','Hips','Knee','Shoulder control'],
     blocks:[
       {h:'Warm-up'}, {drill:'catcow'}, {drill:'bridgewarm', sets:2, rest:20},
       {h:'Back'}, {drill:'curlup', rest:30}, {drill:'legbug', rest:30},
       {h:'Hips & knee'}, {drill:'clam', rest:20}, {drill:'wallsit', sets:2, rest:30},
       {h:'Shoulder'}, {slot:'shoulder', rest:20}, {drill:'pressin'},
-    ]},
+    ],
+    // Until a shoulder rung is picked, the shoulder part is a climb through the rungs (indexes into the ladder).
+    // The counter push-up (3) is left out because it loads the front of the foot.
+    test:[1,2,4,5,6,7] },
   lowerA: { title:'Rehab A: Knee & Hip', short:'Knee', rehab:true,
     desc:'Wall sits, the knee and side-of-hip ladders, then calf, big-toe and outer-foot work.',
     focus:['Knee','Side of hip','Calf','Big toe','Outer foot'],
@@ -1198,14 +1202,23 @@ const migrated = migrate();
 /* =====================================================================
    Session building
    ===================================================================== */
-function blockDef(b){ return b.slot ? curDef(b.slot) : DRILLS[b.drill]; }
+// One rung of the first-time shoulder test: 5 easy reps, or 10 slow swings to finish.
+function testDef(i){
+  const L=LADDERS.shoulder.levels, v=L[i], last=i===L.length-1;
+  return Object.assign({}, v, {sets:1, reps:(last?'10':'5')+(/side/.test(v.reps)?' / side':''),
+    cues:[last ? 'Only if every step so far was comfortable. Slow, no racket' : 'Slow reps, nothing heavier than a small bottle',
+      'Over 2/10 or a clunk? Stop the test: tap ✕, then finish and log it'].concat(v.cues.slice(0,1))});
+}
+const testing = sid => !!SESSIONS[sid].test && typeof levels.shoulder!=='number';
+function blockDef(b){ if(typeof b.test==='number') return testDef(b.test); return b.slot ? curDef(b.slot) : DRILLS[b.drill]; }
 function blockActive(b){ if(b.h) return true; if(b.unless && kit[b.unless]) return false; const d=blockDef(b); const need=b.needs||d.needs; return !need || !!kit[need]; }
 
 /* ---- knee mode: while the knee tendon is flaring, swap knee loading for isometric holds ----
    The knee ladder rung is frozen (not levelled) and everything else in the week stays the same. */
 const KNEE_SWAP = { wallsit:'isowall', kneeext:null, stepups:'march' };
 function sessBlocks(sid){
-  const bl = SESSIONS[sid].blocks;
+  let bl = SESSIONS[sid].blocks;
+  if(testing(sid)) bl = bl.slice(0, bl.findIndex(b=>b.h==='Shoulder')).concat({h:'Shoulder test'}, SESSIONS[sid].test.map(i=>({test:i, rest:20})));
   if(!kneeMode) return bl;
   const out=[]; let iso=false;
   bl.forEach(b=>{
@@ -2378,7 +2391,13 @@ function finishSession(early){
     '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p>'+
     (fullWeek?'<p class="fin-win">All three rehab days done this week</p>':'')+'</div>'+
     '<div class="fin-stats"><div><b class="num" data-to="'+mins+'">'+mins+'</b><span>'+(mins===1?'minute':'minutes')+'</span></div><div><b class="num" data-to="'+setsDone+'">'+setsDone+'</b><span>'+(setsDone===1?'set':'sets')+'</span></div><div><b class="num" data-to="'+weekCount(0)+'">'+weekCount(0)+'</b><span>this week</span></div></div>';
-  if(usedSlots.length){
+  if(testing(sessionId)){
+    h+='<h3 class="fin-q">Where did the shoulder test stop?</h3><p class="fin-sub">Pick the hardest step that stayed at 2/10 or less with no clunk. That’s your starting step.</p>'+
+      '<select id="sh-pick" aria-label="Hardest comfortable shoulder step"><option value="">Not sure yet, test again next time</option><option value="0">None of them: start at step 1</option>'+
+      SESSIONS[sessionId].test.map(i=>'<option value="'+i+'">Step '+(i+1)+': '+esc(LADDERS.shoulder.levels[i].n)+'</option>').join('')+'</select>'+
+      '<p class="km-note fin-sub">If the shoulder is sore tomorrow morning, go to Library and tap Easier on the shoulder ladder.</p>';
+  }
+  else if(usedSlots.length){
     h+='<h3 class="fin-q">How did each one feel?</h3><p class="fin-sub">“Easy” (top of the range, 2–3 reps spare, pain in the green) moves you up a rung.</p>';
     usedSlots.forEach(id=>{
       const L=LADDERS[id], cur=lvl(id);
@@ -2431,6 +2450,8 @@ function saveFinish(){
       }
       if(c==='down'){ const was=lvl(id); levels[id]=Math.max(0, was-1); if(lvl(id)<was) downs++; }
     });
+    const sp=$('#sh-pick'), picked=!!(sp && sp.value!=='');
+    if(picked) levels.shoulder=+sp.value;
     store.set('levels',levels); saveCheckin(); render();
     const undo={act:'Undo', onAct:()=>{
       const o=JSON.parse(snap);
@@ -2438,7 +2459,8 @@ function saveFinish(){
       store.set('levels',levels); saveGate(); store.set('pain',painLog); store.set('kneeMode',kneeMode);
       render(); toast('Ratings undone');
     }};
-    if(held) toast(held);
+    if(picked) toast('Shoulder starts at step '+(levels.shoulder+1)+': '+curDef('shoulder').n, undo);
+    else if(held) toast(held);
     else if(ups.length){ buzz([20,40,30]); toast('Up a rung next time: '+ups.join(', '), undo); }
     else if(downs) toast(downs===1?'One ladder down a rung for next time':downs+' ladders down a rung for next time', undo);
 }
