@@ -72,6 +72,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent); outline-of
 .card p strong{color:var(--ink)}
 .knee-card{border-color:color-mix(in srgb, var(--rest) 55%, var(--line))}
 .knee-card .eyebrow{color:var(--rest)}
+.coach-card{border-color:color-mix(in srgb, var(--accent) 55%, var(--line))}
+.coach-card .eyebrow{color:var(--accent)}
+.coach-card p{white-space:pre-line}
+.coach-card ul{margin:10px 0 0; padding-left:18px; color:var(--ink2); font-size:.92rem}
+.coach-card .row-btns{margin-top:12px}
 .gate-btns{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px}
 .gate-btns button{font:inherit; font-size:.85rem; font-weight:600; padding:12px 6px; border-radius:12px; border:1px solid var(--line); background:var(--bg3); color:var(--ink); cursor:pointer; line-height:1.2}
 .gate-btns button:active{transform:scale(.97)}
@@ -614,6 +619,7 @@ button.ws{padding:4px 0 2px; border-radius:12px}
   <section class="screen on" id="scr-today">
     <div class="block-line" id="block-line"></div>
 
+    <div class="card coach-card" id="coach-card" hidden></div>
     <div class="card knee-card" id="gate-card" hidden></div>
     <div class="today-hero">
       <div class="eyebrow" id="today-eyebrow">Today</div>
@@ -658,7 +664,7 @@ button.ws{padding:4px 0 2px; border-radius:12px}
     <div class="card">
       <div class="eyebrow">The week</div>
       <div id="plan-week"></div>
-      <p style="margin-top:10px">About 3–3½ hours a week. <strong>Mon, Wed and Fri are the non-negotiables</strong> — if the week gets squeezed, protect those three.</p>
+      <p style="margin-top:10px" id="plan-why">About 3–3½ hours a week. <strong>Mon, Wed and Fri are the non-negotiables</strong> — if the week gets squeezed, protect those three.</p>
     </div>
 
     <div class="card">
@@ -758,7 +764,7 @@ button.ws{padding:4px 0 2px; border-radius:12px}
     </div>
     <div class="card">
       <div class="eyebrow">Data</div>
-      <p>Everything is stored on this phone only. Back up now and then.</p>
+      <p id="data-note">Everything is stored on this phone only. Back up now and then.</p>
       <div class="row-btns" style="margin-top:8px">
         <button class="ghost-btn" id="btn-export">Save backup</button>
         <button class="ghost-btn" id="btn-import">Restore backup</button>
@@ -1099,6 +1105,55 @@ const WEEK = ['lowerA','upper','lowerB','yoga','lowerC','conditioning','rest'];
 const DAYNAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const REHAB_IDS = ['lowerA','lowerB','lowerC'];
 
+/* A plan set in the trainer chat: {week:[7 session ids], sessions:{id:{...}}, why}. It sits on top of the built-in
+   program, so clearing it brings the built-in week back. Its text is checked here because it comes from outside the app. */
+const BASE_WEEK = WEEK.slice();
+const clean = (v, max) => typeof v==='string' && v.trim() && v.length<=max && !/[<>]/.test(v);
+const whole = (v, lo, hi) => Number.isInteger(v) && v>=lo && v<=hi;
+function planProblem(p){
+  if(!p || typeof p!=='object') return 'not a plan';
+  const own=p.sessions||{};
+  if(typeof own!=='object' || Array.isArray(own)) return 'sessions must be an object';
+  if(p.why!==undefined && !clean(p.why,600)) return 'why is not plain text';
+  for(const id of Object.keys(own)){
+    const s=own[id]||{}, at='session '+id;
+    if(!/^c[a-z0-9]{1,15}$/.test(id) || (SESSIONS[id] && !SESSIONS[id].fromPlan)) return at+': the id must start with c and not be a built-in';
+    if(!clean(s.title,50) || !clean(s.short,8) || !clean(s.desc,300)) return at+': title, short (8 letters) and desc are needed';
+    if(s.focus!==undefined && !(Array.isArray(s.focus) && s.focus.every(f=>clean(f,24)))) return at+': focus';
+    if(!Array.isArray(s.blocks) || !s.blocks.some(b=>b && !b.h) || s.blocks.length>60) return at+': blocks';
+    for(const b of s.blocks){
+      if(!b || typeof b!=='object') return at+': block';
+      if(b.h!==undefined){ if(!clean(b.h,40)) return at+': heading'; continue; }
+      if([b.slot,b.drill,b.move].filter(x=>x!==undefined).length!==1) return at+': each block needs one of slot, drill or move';
+      if(b.slot!==undefined && !Object.hasOwn(LADDERS,b.slot)) return at+': no ladder called '+b.slot;
+      if(b.drill!==undefined && !Object.hasOwn(DRILLS,b.drill)) return at+': no drill called '+b.drill;
+      if(b.move!==undefined){
+        const m=b.move||{};
+        if(!clean(m.n,60) || !clean(m.d,400) || !(m.mode==='time' ? whole(m.secs,5,1800) : m.mode==='reps' && clean(m.reps,30))) return at+': move '+(m.n||'');
+        if(m.cues!==undefined && !(Array.isArray(m.cues) && m.cues.every(c=>clean(c,140)))) return at+': cues';
+        if(m.sets!==undefined && !whole(m.sets,1,10)) return at+': sets';
+      }
+      if(b.sets!==undefined && !whole(b.sets,1,10)) return at+': sets';
+      if(b.rest!==undefined && !whole(b.rest,0,300)) return at+': rest';
+      if(b.secs!==undefined && !whole(b.secs,5,1800)) return at+': secs';
+      if(b.reps!==undefined && !clean(b.reps,30)) return at+': reps';
+    }
+  }
+  if(p.week!==undefined){
+    if(!Array.isArray(p.week) || p.week.length!==7) return 'week needs 7 days';
+    const bad=p.week.find(id=>!Object.hasOwn(own,id) && (!Object.hasOwn(SESSIONS,id) || SESSIONS[id].fromPlan));
+    if(bad!==undefined) return 'no session called '+bad;
+  }
+  return '';
+}
+function usePlan(p){
+  Object.keys(SESSIONS).forEach(id=>{ if(SESSIONS[id].fromPlan) delete SESSIONS[id]; });
+  WEEK.splice(0, 7, ...BASE_WEEK);
+  if(!p || planProblem(p)) return;
+  Object.keys(p.sessions||{}).forEach(id=>{ SESSIONS[id]=Object.assign({focus:[]}, p.sessions[id], {fromPlan:true, rehab:!!p.sessions[id].rehab}); });
+  if(p.week) WEEK.splice(0, 7, ...p.week);
+}
+
 const KIT = [
   {k:'band',  n:'Loop resistance bands', p:'~£10', why:'Side-of-hip work, the missing piece for the knee.', unlocks:'Lateral band walks (Wed); band on clamshells'},
   {k:'ankle', n:'Adjustable ankle weights', p:'~£25', why:'Pouch-style, so there’s nothing to faff with. Loads the quads in the range easiest on the kneecap.', unlocks:'Seated knee extensions (Mon; replaces Friday’s wall sit); heavier side-lying raises'},
@@ -1141,13 +1196,16 @@ const REHAB_TIPS = [
    ===================================================================== */
 const store = {
   get(k, fb){ try{ const v = localStorage.getItem('sturdy.'+k); return v===null ? fb : JSON.parse(v); }catch(e){ return fb; } },
-  set(k, v){ try{ localStorage.setItem('sturdy.'+k, JSON.stringify(v)); }catch(e){} },
+  set(k, v){ try{ localStorage.setItem('sturdy.'+k, JSON.stringify(v)); }catch(e){} if(window.onStore) window.onStore(k); },
 };
+// True when Sturdy is running as a page inside Claude, where sync.js keeps the log where the trainer chat can read it.
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use==='function');
 let levels  = store.get('levels', {});   // slotId → rung index
 let history = store.get('history', []);  // [{d:'2026-08-21', id, title, mins}]
 let painLog = store.get('pain', []);     // [{d, toe, knee, back, ham, foot, shoulder}], one per day
 let kit     = store.get('kit', {});      // {band:true, ...}
 let tests   = store.get('tests', []);    // [{d, calfL, calfR, toeKneel, stepDown, drift, haunch}]
+let checks  = store.get('checks', []);   // next-morning knee checks: [{d, after, rung, ans}]
 let blockStart = store.get('blockStart', null);
 let kneeMode = store.get('kneeMode', null);  // {since, rung} while the knee is flaring, else null
 // Knee ladder only moves on settled next mornings. pending = the last knee session awaiting its morning check.
@@ -1157,6 +1215,7 @@ const AREAS = [ ['toe','Big toe'], ['knee','Knees'], ['back','Lower back'], ['ha
 
 // Ask the browser not to evict our data under storage pressure.
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+let plan = store.get('plan', null); usePlan(plan);
 const lvl = id => Math.max(0, Math.min(levels[id]||0, LADDERS[id].levels.length-1));
 // A rung that needs kit you haven't ticked swaps to its kit-free stand-in.
 function rungDef(id, i){ const v=LADDERS[id].levels[i]; return (v.needs && !kit[v.needs] && v.alt) ? v.alt : v; }
@@ -1210,7 +1269,12 @@ function testDef(i){
       'Over 2/10 or a clunk? Stop the test: tap ✕, then finish and log it'].concat(v.cues.slice(0,1))});
 }
 const testing = sid => !!SESSIONS[sid].test && typeof levels.shoulder!=='number';
-function blockDef(b){ if(typeof b.test==='number') return testDef(b.test); return b.slot ? curDef(b.slot) : DRILLS[b.drill]; }
+function blockDef(b){
+  if(typeof b.test==='number') return testDef(b.test);
+  const d = b.move || (b.slot ? curDef(b.slot) : DRILLS[b.drill]);
+  if(d.mode==='time' ? !b.secs : !b.reps) return d;              // a plan can set its own dose for a move
+  return Object.assign({}, d, d.mode==='time' ? {secs:b.secs} : {reps:b.reps, est:undefined});
+}
 function blockActive(b){ if(b.h) return true; if(b.unless && kit[b.unless]) return false; const d=blockDef(b); const need=b.needs||d.needs; return !need || !!kit[need]; }
 
 /* ---- knee mode: while the knee tendon is flaring, swap knee loading for isometric holds ----
@@ -1282,6 +1346,7 @@ function expireGate(){
 }
 function resolveGate(ans){
   const p=kneeGate.pending; if(!p) return;
+  checks.push({d:todayISO(), after:p.d, rung:p.rung, ans}); store.set('checks', checks);
   let levelUp=null;
   const L=LADDERS.knee, cur=lvl('knee'), name=i=>esc(rungDef('knee',i).n);
   let msg='', km=false;
@@ -1452,8 +1517,9 @@ function weekDates(offsetWeeks){
 function weekCount(offsetWeeks){ return weekDates(offsetWeeks).filter(doneOn).length; }
 function rehabCount(offsetWeeks){
   const ds=weekDates(offsetWeeks);
-  return Math.min(3, ds.filter(d=>history.some(h=>h.d===d && REHAB_IDS.includes(h.id))).length);
+  return Math.min(keyDays(), ds.filter(d=>history.some(h=>h.d===d && (REHAB_IDS.includes(h.id) || (SESSIONS[h.id]||{}).rehab))).length);
 }
+const keyDays = () => WEEK.filter(id=>SESSIONS[id].rehab).length;
 function blockWeek(){ return blockStart ? Math.floor(Math.max(0,daysBetween(blockStart,todayISO()))/7)+1 : 1; }
 function lastTest(){ return tests.length ? tests[tests.length-1] : null; }
 function benchDue(){ const t=lastTest(); return !t || daysBetween(t.d, todayISO())>=14; }
@@ -1497,7 +1563,7 @@ function renderToday(){
 
   // this week's numbers live on the week card, so the session sits at the top of Today
   let streak = weekCount(0)>=1 ? 1 : 0; for(let w=1; w<520; w++){ if(weekCount(w)>=3) streak++; else break; }
-  $('#wk-sum').innerHTML = '<b class="num">'+weekCount(0)+'</b> done · rehab <b class="num">'+rehabCount(0)+'/3</b>'+
+  $('#wk-sum').innerHTML = '<b class="num">'+weekCount(0)+'</b> done'+(keyDays() ? ' · rehab <b class="num">'+rehabCount(0)+'/'+keyDays()+'</b>' : '')+
     (streak ? ' · <span class="stk"><b class="num">'+streak+'</b>-week streak</span>' : '');
 
   $('.today-hero').classList.toggle('peek', peek);
@@ -1953,10 +2019,14 @@ function render(){ renderToday(); renderPlan(); renderLibrary(); renderProgress(
 
 /* backup: file download/upload, clipboard fallback where downloads are blocked */
 function applyBackup(d){
-  if(!d || !d.levels || !d.history || (d.app && d.app!=='sturdy')){ alert('That doesn’t look like a Sturdy backup.'); return; }
+  if(!d || !d.levels || !d.history || (d.app && d.app!=='sturdy')){ toast('That doesn’t look like a Sturdy backup'); return false; }
+  const last=l=>l.reduce((m,e)=>e.d>m?e.d:m,'');
+  if(IN_CLAUDE && history.length && last(d.history)<last(history)){ toast('That backup is older than the log already here, so nothing changed'); return false; }
   levels=d.levels; history=d.history; painLog=d.pain||[];
   if(d.kit) kit=d.kit;
   if(d.tests) tests=d.tests;
+  checks=d.checks||[]; store.set('checks', checks);
+  plan=d.plan||null; usePlan(plan); store.set('plan', plan);
   if(d.blockStart) blockStart=d.blockStart;
   if('kneeMode' in d){ kneeMode=d.kneeMode; store.set('kneeMode', kneeMode); }
   if(d.kneeGate){ kneeGate=d.kneeGate; saveGate(); }
@@ -1964,10 +2034,10 @@ function applyBackup(d){
   store.set('kit',kit); store.set('tests',tests); if(blockStart) store.set('blockStart',blockStart);
   // An older backup restores older rungs: remap them from its own version.
   if((d.progv||1) < PROGRAM_VERSION){ store.set('progv', d.progv||1); migrate(); }
-  render(); alert('Restored.');
+  render(); toast('Log restored: '+history.length+' days'); return true;
 }
 $('#btn-export').addEventListener('click', async ()=>{
-  const data = JSON.stringify({app:'sturdy', progv:PROGRAM_VERSION, exported:todayISO(), levels, history, pain:painLog, kit, tests, blockStart, kneeMode, kneeGate});
+  const data = JSON.stringify({app:'sturdy', progv:PROGRAM_VERSION, exported:todayISO(), levels, history, pain:painLog, kit, tests, checks, plan, blockStart, kneeMode, kneeGate});
   const fname = 'sturdy-backup-'+todayISO()+'.json';
   // Inside the claude.ai viewer, plain <a download> is inert — go through the
   // downloads capability there; use a normal download everywhere else.
@@ -1979,7 +2049,7 @@ $('#btn-export').addEventListener('click', async ()=>{
         catch(err){ if(err && err.code==='declined') return; /* else fall through to clipboard */ }
       }
     }catch(e){}
-    try{ await navigator.clipboard.writeText(data); alert('Backup copied to clipboard. Paste it somewhere safe.'); }
+    try{ await navigator.clipboard.writeText(data); toast('Backup copied. Paste it somewhere safe'); }
     catch(e){ prompt('Copy this:', data); }
     return;
   }
@@ -1989,7 +2059,7 @@ $('#btn-export').addEventListener('click', async ()=>{
     a.download=fname;
     document.body.appendChild(a); a.click(); a.remove();
   }catch(e){
-    try{ await navigator.clipboard.writeText(data); alert('Backup copied to clipboard. Paste it somewhere safe.'); }
+    try{ await navigator.clipboard.writeText(data); toast('Backup copied. Paste it somewhere safe'); }
     catch(e2){ prompt('Copy this:', data); }
   }
 });
@@ -1998,12 +2068,12 @@ $('#btn-import').addEventListener('click', ()=>{
     const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
     inp.addEventListener('change', ()=>{
       const f=inp.files && inp.files[0]; if(!f) return;
-      f.text().then(t=>{ try{ applyBackup(JSON.parse(t)); }catch(e){ alert('Couldn’t read that file.'); } });
+      f.text().then(t=>{ try{ applyBackup(JSON.parse(t)); }catch(e){ toast('Couldn’t read that file'); } });
     });
     inp.click();
   }catch(e){
     const t=prompt('Paste your backup:');
-    if(t){ try{ applyBackup(JSON.parse(t)); }catch(err){ alert('Couldn’t read that backup.'); } }
+    if(t){ try{ applyBackup(JSON.parse(t)); }catch(err){ toast('Couldn’t read that backup'); } }
   }
 });
 
@@ -2087,7 +2157,8 @@ async function startSession(sid){
   renderSound();
   $('#player').classList.add('on'); guardBack();
   document.body.style.overflow='hidden';
-  try{ if('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); }catch(e){}
+  const awake = ('wakeLock' in navigator) ? navigator.wakeLock.request('screen').then(w=>{ wakeLock=w; return true; }, ()=>false) : Promise.resolve(false);
+  awake.then(on=>{ if(!on && !store.get('dimTip',false)){ store.set('dimTip',true); setTimeout(()=>toast('This phone may dim the screen mid-session. Timers keep going'),5200); } });
   beep(660,.05,0); // unlock audio on the user gesture
   if(!figStage && window.Figure){ figStage = Figure.Stage($('#p-fig'), {aspect:1.6}); }
   clearInterval(elapsedTimer);
@@ -2381,15 +2452,19 @@ function burst(){
 function finishSession(early){
   const mins=Math.max(1,Math.round((Date.now()-sessionStart)/60000));
   const rehabBefore=rehabCount(0);
-  logSession(sessionId, SESSIONS[sessionId].title, mins);
-  const fullWeek = rehabBefore<3 && rehabCount(0)===3; // this session completed Mon/Wed/Fri's three rehab days
+  const entry=logSession(sessionId, SESSIONS[sessionId].title, mins);
+  // what was done and at which rung, so the log can show progress and not only attendance
+  entry.sets=setsDone; entry.of=steps.filter(x=>x.kind==='work').length; if(early) entry.early=true;
+  entry.rungs={}; usedSlots.forEach(id=>{ entry.rungs[id]=lvl(id); });
+  store.set('history', history);
+  const fullWeek = rehabBefore<keyDays() && rehabCount(0)===keyDays(); // this session completed the week's rehab days
   pbeep(660,.12); pbeep(880,.12,.15); pbeep(1100,.2,.3); buzz([80,60,80]);
   if(!early) say('Session complete. Nice work.');
   closePlayer();
   burst();
   let h='<div class="fin-hero slim"><svg class="fin-check" viewBox="0 0 88 88"><circle cx="44" cy="44" r="40"/><path d="M27 45l11 11 23-24"/></svg>'+
     '<h2>'+(early?'Logged':'Session complete')+'</h2><p style="margin:0">'+esc(SESSIONS[sessionId].title)+'</p>'+
-    (fullWeek?'<p class="fin-win">All three rehab days done this week</p>':'')+'</div>'+
+    (fullWeek?'<p class="fin-win">All the rehab days done this week</p>':'')+'</div>'+
     '<div class="fin-stats"><div><b class="num" data-to="'+mins+'">'+mins+'</b><span>'+(mins===1?'minute':'minutes')+'</span></div><div><b class="num" data-to="'+setsDone+'">'+setsDone+'</b><span>'+(setsDone===1?'set':'sets')+'</span></div><div><b class="num" data-to="'+weekCount(0)+'">'+weekCount(0)+'</b><span>this week</span></div></div>';
   if(testing(sessionId)){
     h+='<h3 class="fin-q">Where did the shoulder test stop?</h3><p class="fin-sub">Pick the hardest step that stayed at 2/10 or less with no clunk. That’s your starting step.</p>'+
@@ -2419,7 +2494,7 @@ function finishSession(early){
   // Any way out of this sheet saves it (button, backdrop, drag down, Back): the session is already logged,
   // and dropping the ratings would also skip tomorrow's knee check.
   let saved=false;
-  openModal(h, ()=>{ if(!saved){ saved=true; saveFinish(); } });
+  openModal(h, ()=>{ if(!saved){ saved=true; saveFinish(entry); } });
   wireCheckin();
   countUp(document.querySelectorAll('.fin-stats b[data-to]'));
   document.querySelectorAll('.fb-btns button').forEach(b=>{
@@ -2434,10 +2509,13 @@ function finishSession(early){
   });
   $('#fb-close').addEventListener('click', ()=>closeModal(), {once:true}); // closing runs saveFinish once
 }
-function saveFinish(){
+function saveFinish(entry){
     // snapshot what this save can change, so the toast can offer Undo
     const snap=JSON.stringify({levels, kneeGate, painLog, kneeMode});
     let held='', ups=[], downs=0;
+    const rate={};
+    document.querySelectorAll('.fb-row[data-slot]').forEach(row=>{ if(row.dataset.choice) rate[row.dataset.slot]={down:'hard',keep:'right',up:'easy'}[row.dataset.choice]; });
+    if(entry && Object.keys(rate).length){ entry.rate=rate; store.set('history', history); }
     document.querySelectorAll('.fb-row[data-slot]').forEach(row=>{
       const id=row.dataset.slot, c=row.dataset.choice;
       if(id==='knee'){ kneeSessionDone(c); return; }
@@ -2456,6 +2534,7 @@ function saveFinish(){
     const undo={act:'Undo', onAct:()=>{
       const o=JSON.parse(snap);
       levels=o.levels; kneeGate=o.kneeGate; painLog=o.painLog; kneeMode=o.kneeMode;
+      if(entry){ delete entry.rate; store.set('history', history); }
       store.set('levels',levels); saveGate(); store.set('pain',painLog); store.set('kneeMode',kneeMode);
       render(); toast('Ratings undone');
     }};
@@ -2595,7 +2674,9 @@ document.addEventListener('pointerdown', e=>{ if(e.target.closest('.big-btn,nav 
 /* =====================================================================
    First run / what's new + boot
    ===================================================================== */
-if(!store.get('onboarded', false)){
+if(!store.get('onboarded', false) && IN_CLAUDE){
+  store.set('onboarded', true); // sync.js shows its own first-run card
+} else if(!store.get('onboarded', false)){
   openModal(
     '<h2>Welcome to Sturdy</h2>'+
     '<p>Your week: <strong>three rehab days</strong> (Mon, Wed, Fri: knee, hip, calf and big toe), an upper-body day, yoga, conditioning and a rest day. About 30–40 minutes each.</p>'+
@@ -2625,7 +2706,8 @@ moveInd();
 window.addEventListener('resize', ()=>{ if(figStage && $('#player').classList.contains('on')){ const st=steps[stepIx]; if(!st) return; const sh=st.kind==='rest'?steps.slice(stepIx+1).find(x=>x.kind==='work'):st; figStage.resize(stageAspect($('#p-fig'))); figStage.set(sh?moveFor(sh.name):null,{flip:!!(sh&&sh.side==='Left')}).play(); } });
 
 // Offline support when served with sw.js alongside (skipped silently elsewhere).
-if('serviceWorker' in navigator && location.protocol==='https:'){
+if(!IN_CLAUDE && 'serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<script src="sync.js"></script>

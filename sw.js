@@ -1,6 +1,6 @@
-const CACHE = 'sturdy-v10';
+const CACHE = 'sturdy-v11';
 // Stepwise (mum/) shares this origin, so only clear our own caches.
-const ASSETS = ['./', './index.html', './figure.js', './moves.js', './manifest.webmanifest', './icon.svg'];
+const ASSETS = ['./', './index.html', './figure.js', './moves.js', './sync.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
