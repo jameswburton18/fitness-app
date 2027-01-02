@@ -1,6 +1,6 @@
 # Sturdy
 
-A personal home strength & rehab app. One HTML file, no build step, no accounts, no equipment. All data stays on your phone in `localStorage`.
+A personal home strength & rehab app. One HTML file, no build step, no accounts, no equipment. On GitHub Pages all data stays on your phone in `localStorage`. The copy that runs inside Claude also keeps the log in that page's private database, so the trainer chat can read it ([dev/TRAINER.md](dev/TRAINER.md)).
 
 ## The program
 
@@ -70,6 +70,7 @@ It then runs full-screen and offline like a native app.
 - `index.html` — the app (UI, program data, workout player, progress tracking)
 - `figure.js` — exercise-demo engine (tiny 3D rig with IK, rendered to SVG)
 - `moves.js` — the animation for each exercise, keyed by exercise name
+- `sync.js` — trainer-chat link: sends the log out and brings coaching in. Does nothing outside Claude
 - `dev/` — authoring guide, contact-sheet renderer (`shoot.py`) and an end-to-end smoke test (`apptest.py`)
 - `sw.js` — service worker for offline use
 - `manifest.webmanifest`, `icon.svg` — PWA install metadata
